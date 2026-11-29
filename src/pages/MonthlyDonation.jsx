@@ -173,19 +173,16 @@ export default function MonthlyDonation() {
   return (
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-2.5">
-          <span
-            className="mt-1 h-5 w-1 shrink-0 rounded-full bg-[#010737] dark:bg-indigo-400"
-            aria-hidden="true"
-          />
-          <div>
-            <h1 className="text-xl font-semibold tracking-tight text-gray-900 sm:text-2xl dark:text-slate-100">
-              Monthly Donators
-            </h1>
-            <p className="text-xs text-gray-500 sm:text-sm dark:text-slate-400">
-              Our generous supporters
-            </p>
-          </div>
+        <div>
+          <p className="text-[11px] font-semibold tracking-wider text-sky-600 uppercase dark:text-sky-400">
+            CPI ICT CLUB
+          </p>
+          <h1 className="mt-0.5 text-xl font-semibold tracking-tight text-gray-900 sm:text-2xl dark:text-slate-100">
+            Monthly Donators
+          </h1>
+          <p className="mt-0.5 text-xs text-gray-500 sm:text-sm dark:text-slate-400">
+            Our generous supporters
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
