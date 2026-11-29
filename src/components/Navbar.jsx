@@ -1,0 +1,149 @@
+import { useEffect, useRef, useState } from "react";
+import { Menu, Moon, Search, Sun, X } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
+import { useLocation, useNavigate } from "react-router-dom";
+import { navItems } from "../constants/navItems";
+import {
+  clearSearchQuery,
+  openSidebar,
+  selectSearchQuery,
+  selectTheme,
+  setSearchQuery,
+  toggleTheme,
+} from "../store/slices/uiSlice";
+
+export default function Navbar() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const theme = useSelector(selectTheme);
+  const searchQuery = useSelector(selectSearchQuery);
+
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const searchContainerRef = useRef(null);
+
+  const currentPage =
+    navItems.find((item) => item.path === location.pathname)?.label ?? "CPI ICT Club";
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredItems = normalizedQuery
+    ? navItems.filter(
+        (item) =>
+          item.label.toLowerCase().includes(normalizedQuery) ||
+          item.keywords.some((kw) => kw.includes(normalizedQuery))
+      )
+    : [];
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        searchContainerRef.current &&
+        !searchContainerRef.current.contains(event.target)
+      ) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const handleSelectPage = (path) => {
+    navigate(path);
+    setDropdownOpen(false);
+  };
+
+  const handleSearchKeyDown = (event) => {
+    if (event.key === "Enter" && filteredItems.length > 0) {
+      event.preventDefault();
+      handleSelectPage(filteredItems[0].path);
+    } else if (event.key === "Escape") {
+      setDropdownOpen(false);
+    }
+  };
+
+  return (
+    <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b border-gray-200 bg-white px-4 transition-colors dark:border-slate-800 dark:bg-[#091723]">
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={() => dispatch(openSidebar())}
+          className="rounded-md border border-gray-200 p-1.5 text-gray-700 hover:bg-gray-100 md:hidden dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+          aria-label="Open sidebar"
+        >
+          <Menu className="h-5 w-5" />
+        </button>
+
+        <h2 className="hidden text-base font-semibold text-gray-900 sm:block dark:text-slate-100">
+          {currentPage}
+        </h2>
+      </div>
+
+      <div className="flex flex-1 items-center justify-end gap-3">
+        <div ref={searchContainerRef} className="relative w-full max-w-xs sm:max-w-sm">
+          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400 dark:text-slate-400" />
+          <input
+            type="text"
+            value={searchQuery}
+            onFocus={() => setDropdownOpen(true)}
+            onChange={(e) => {
+              dispatch(setSearchQuery(e.target.value));
+              setDropdownOpen(true);
+            }}
+            onKeyDown={handleSearchKeyDown}
+            placeholder="Search pages or sections..."
+            aria-label="Search"
+            className="w-full rounded-4xl border border-gray-200 bg-gray-50 py-1.5 pr-8 pl-9 text-sm text-gray-900 placeholder-gray-400 outline-none transition-colors focus:border-[#010737] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-400 dark:focus:border-indigo-400 dark:focus:bg-slate-800"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => dispatch(clearSearchQuery())}
+              className="absolute top-1/2 right-2.5 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:text-slate-400 dark:hover:text-slate-200"
+              aria-label="Clear search"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+
+          {dropdownOpen && normalizedQuery && (
+            <div className="absolute right-0 left-0 mt-1.5 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg dark:border-slate-700 dark:bg-[#091723]">
+              {filteredItems.length > 0 ? (
+                <ul className="max-h-64 overflow-y-auto py-1">
+                  {filteredItems.map((item) => (
+                    <li key={item.path}>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectPage(item.path)}
+                        className="flex w-full items-center justify-between px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                      >
+                        <span className="font-medium">{item.label}</span>
+                        <span className="text-xs text-gray-400 dark:text-slate-400">
+                          {item.path}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="px-3 py-2.5 text-sm text-gray-500 dark:text-slate-400">
+                  No matching pages found.
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => dispatch(toggleTheme())}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-700 transition-colors hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-800 dark:text-amber-300 dark:hover:bg-slate-700"
+          aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+          title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+        >
+          {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+        </button>
+      </div>
+    </header>
+  );
+}
