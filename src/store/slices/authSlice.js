@@ -160,15 +160,17 @@ export const signInWithEmail = createAsyncThunk(
         }
 
         if (!signUpRes.data?.session) {
-          return {
-            needsConfirmation: true,
+          const retryRes = await client.auth.signInWithPassword({
             email: cleanEmail,
-            session: null,
-            user: null,
-          };
+            password,
+          });
+          if (retryRes.error) {
+            throw new Error(retryRes.error.message);
+          }
+          data = retryRes.data;
+        } else {
+          data = signUpRes.data;
         }
-
-        data = signUpRes.data;
         error = null;
       }
 
@@ -190,7 +192,6 @@ export const signInWithEmail = createAsyncThunk(
       }
 
       return {
-        needsConfirmation: false,
         email: cleanEmail,
         session: session
           ? {
@@ -222,7 +223,7 @@ export const signUpWithEmail = createAsyncThunk(
         throw new Error("Password must be at least 6 characters.");
       }
 
-      const { data, error } = await client.auth.signUp({
+      let { data, error } = await client.auth.signUp({
         email: cleanEmail,
         password,
         options: {
@@ -233,12 +234,16 @@ export const signUpWithEmail = createAsyncThunk(
       if (error) throw new Error(error.message);
 
       if (!data?.session) {
-        return {
-          needsConfirmation: true,
+        const signInRes = await client.auth.signInWithPassword({
           email: cleanEmail,
-          session: null,
-          user: null,
-        };
+          password,
+        });
+        if (signInRes.error) {
+          throw new Error(
+            "Disable 'Confirm email' in Supabase Authentication -> Providers -> Email (or run the updated schema) to sign up without confirmation."
+          );
+        }
+        data = signInRes.data;
       }
 
       const user = mapSessionUser(data.user ?? data.session.user);
@@ -254,7 +259,6 @@ export const signUpWithEmail = createAsyncThunk(
       });
 
       return {
-        needsConfirmation: false,
         email: cleanEmail,
         session: {
           accessToken: data.session.access_token,
@@ -361,7 +365,6 @@ const initialState = {
   profileLoading: false,
   authError: null,
   profileError: null,
-  confirmationEmail: "",
 };
 
 const authSlice = createSlice({
@@ -393,7 +396,6 @@ const authSlice = createSlice({
     clearAuthError(state) {
       state.authError = null;
       state.profileError = null;
-      state.confirmationEmail = "";
     },
   },
   extraReducers: (builder) => {
@@ -429,16 +431,11 @@ const authSlice = createSlice({
       .addCase(signInWithEmail.pending, (state) => {
         state.loading = true;
         state.authError = null;
-        state.confirmationEmail = "";
       })
       .addCase(signInWithEmail.fulfilled, (state, action) => {
         state.loading = false;
-        if (action.payload.needsConfirmation) {
-          state.confirmationEmail = action.payload.email;
-        } else {
-          state.session = action.payload.session;
-          state.user = action.payload.user;
-        }
+        state.session = action.payload.session;
+        state.user = action.payload.user;
       })
       .addCase(signInWithEmail.rejected, (state, action) => {
         state.loading = false;
@@ -447,16 +444,11 @@ const authSlice = createSlice({
       .addCase(signUpWithEmail.pending, (state) => {
         state.loading = true;
         state.authError = null;
-        state.confirmationEmail = "";
       })
       .addCase(signUpWithEmail.fulfilled, (state, action) => {
         state.loading = false;
-        if (action.payload.needsConfirmation) {
-          state.confirmationEmail = action.payload.email;
-        } else {
-          state.session = action.payload.session;
-          state.user = action.payload.user;
-        }
+        state.session = action.payload.session;
+        state.user = action.payload.user;
       })
       .addCase(signUpWithEmail.rejected, (state, action) => {
         state.loading = false;
@@ -473,7 +465,6 @@ const authSlice = createSlice({
         state.profile = null;
         state.authError = null;
         state.profileError = null;
-        state.confirmationEmail = "";
       })
       .addCase(signOutUser.rejected, (state, action) => {
         state.authError = action.payload || "Failed to sign out.";
@@ -495,7 +486,6 @@ export const selectAuthLoading = (state) => state.auth.loading;
 export const selectProfileLoading = (state) => state.auth.profileLoading;
 export const selectAuthError = (state) => state.auth.authError;
 export const selectProfileError = (state) => state.auth.profileError;
-export const selectConfirmationEmail = (state) => state.auth.confirmationEmail;
 export const selectUserRole = (state) => state.auth.profile?.role ?? "member";
 export const selectIsPresident = (state) =>
   state.auth.profile?.role === "president";

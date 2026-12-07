@@ -35,7 +35,7 @@ import {
 import { selectHistory } from "../store/slices/historySlice";
 
 const inputClass =
-  "w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-900 placeholder-gray-400 outline-none transition-colors focus:border-[#010737] dark:border-slate-700 dark:bg-[#091723] dark:text-slate-100 dark:placeholder-slate-400 dark:focus:border-indigo-400";
+  "w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-900 placeholder-gray-400 outline-none transition-all focus:border-[#010737] focus:bg-gray-50 focus:ring-2 focus:ring-[#010737]/10 dark:border-slate-700 dark:bg-[#091723] dark:text-slate-100 dark:placeholder-slate-400 dark:focus:border-indigo-400 dark:focus:bg-[#091723] dark:focus:ring-indigo-400/20";
 
 const formatDate = (iso) => {
   if (!iso) return "Never";

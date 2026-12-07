@@ -2,14 +2,12 @@ import { useEffect, useState } from "react";
 import {
   AlertCircle,
   ArrowLeft,
-  CheckCircle2,
   Eye,
   EyeOff,
   Loader2,
   Lock,
   LogIn,
   Mail,
-  ShieldCheck,
   User,
   UserPlus,
 } from "lucide-react";
@@ -18,12 +16,10 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import {
   clearAuthError,
-  MAIN_ADMIN_EMAIL,
   selectAuthError,
   selectAuthInitialized,
   selectAuthLoading,
   selectAuthUser,
-  selectConfirmationEmail,
   signInWithEmail,
   signUpWithEmail,
 } from "../store/slices/authSlice";
@@ -31,7 +27,7 @@ import { selectClubSettings } from "../store/slices/settingsSlice";
 import { selectTheme } from "../store/slices/uiSlice";
 
 const inputClass =
-  "w-full rounded-lg border border-gray-200 bg-gray-50 py-2.5 pr-3 pl-9 text-sm text-gray-900 placeholder-gray-400 outline-none transition-colors focus:border-[#010737] focus:bg-white dark:border-slate-700 dark:bg-[#091723] dark:text-slate-100 dark:placeholder-slate-400 dark:focus:border-indigo-400";
+  "w-full rounded-lg border border-gray-200 bg-gray-50 py-2.5 pr-3 pl-9 text-sm text-gray-900 placeholder-gray-400 outline-none transition-all focus:border-[#010737] focus:bg-gray-50 focus:ring-2 focus:ring-[#010737]/10 dark:border-slate-700 dark:bg-[#091723] dark:text-slate-100 dark:placeholder-slate-400 dark:focus:border-indigo-400 dark:focus:bg-[#091723] dark:focus:ring-indigo-400/20";
 
 export default function Login() {
   const dispatch = useDispatch();
@@ -42,7 +38,6 @@ export default function Login() {
   const initialized = useSelector(selectAuthInitialized);
   const loading = useSelector(selectAuthLoading);
   const authError = useSelector(selectAuthError);
-  const confirmationEmail = useSelector(selectConfirmationEmail);
 
   const [mode, setMode] = useState("signin");
   const [fullName, setFullName] = useState("");
@@ -91,13 +86,12 @@ export default function Login() {
             {settings.clubName}
           </p>
           <h1 className="mt-1 text-xl font-semibold text-gray-900 dark:text-white">
-            {mode === "signin"
-              ? "Sign in with Email"
-              : "Create Member Account"}
+            {mode === "signin" ? "Sign In" : "Create Account"}
           </h1>
           <p className="mt-1.5 text-xs text-gray-500 dark:text-slate-400">
-            All logins and accounts are saved in Supabase. The Main Admin can
-            see who signed in and manage dashboard access.
+            {mode === "signin"
+              ? "Enter your email and password to access the club portal."
+              : "Register with your name, email, and password."}
           </p>
         </div>
 
@@ -133,8 +127,7 @@ export default function Login() {
               Supabase is not configured. Add{" "}
               <code className="font-semibold">VITE_SUPABASE_URL</code> and{" "}
               <code className="font-semibold">VITE_SUPABASE_ANON_KEY</code> to{" "}
-              <code className="font-semibold">.env</code> and run{" "}
-              <code className="font-semibold">supabase/schema.sql</code>.
+              <code className="font-semibold">.env</code>.
             </span>
           </div>
         )}
@@ -155,18 +148,6 @@ export default function Login() {
           </div>
         )}
 
-        {confirmationEmail && (
-          <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-emerald-300/70 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>
-              Account created for <strong>{confirmationEmail}</strong>. Check
-              your inbox to confirm your email (or disable &ldquo;Confirm
-              email&rdquo; in Supabase Auth &rarr; Providers &rarr; Email), then
-              sign in.
-            </span>
-          </div>
-        )}
-
         <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
           {mode === "signup" && (
             <div>
@@ -180,7 +161,7 @@ export default function Login() {
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Your full name"
+                  placeholder="Enter your full name"
                   className={inputClass}
                 />
               </div>
@@ -199,7 +180,7 @@ export default function Login() {
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder={MAIN_ADMIN_EMAIL}
+                placeholder="you@example.com"
                 className={inputClass}
               />
             </div>
@@ -220,7 +201,7 @@ export default function Login() {
                 }
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter password (min 6 chars)"
+                placeholder="Enter your password"
                 className={`${inputClass} pr-10`}
               />
               <button
@@ -250,26 +231,9 @@ export default function Login() {
             ) : (
               <UserPlus className="h-4 w-4" />
             )}
-            <span>
-              {mode === "signin" ? "Sign In" : "Create Account"}
-            </span>
+            <span>{mode === "signin" ? "Sign In" : "Create Account"}</span>
           </button>
         </form>
-
-        <div className="mt-5 rounded-lg border border-sky-200/70 bg-sky-50/70 px-3.5 py-2.5 text-[11px] text-sky-800 dark:border-sky-500/25 dark:bg-sky-500/10 dark:text-sky-300">
-          <div className="flex items-start gap-2">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
-            <div>
-              <p className="font-semibold">
-                Main Admin Account: {MAIN_ADMIN_EMAIL}
-              </p>
-              <p className="mt-0.5 opacity-90">
-                You can update the Main Admin password or email anytime in
-                Settings after signing in.
-              </p>
-            </div>
-          </div>
-        </div>
 
         <div className="mt-6 border-t border-gray-100 pt-4 text-center dark:border-slate-800">
           <Link

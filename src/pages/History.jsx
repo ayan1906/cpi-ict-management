@@ -302,7 +302,7 @@ export default function History() {
                 setVisibleCount(PAGE_STEP);
               }}
               placeholder="Search user, item, summary..."
-              className="w-full rounded-lg border border-gray-200 bg-gray-50 py-2 pr-3 pl-9 text-xs text-gray-900 placeholder-gray-400 outline-none focus:border-[#010737] dark:border-slate-700 dark:bg-[#091723] dark:text-slate-100 dark:placeholder-slate-400"
+              className="w-full rounded-lg border border-gray-200 bg-gray-50 py-2 pr-3 pl-9 text-xs text-gray-900 placeholder-gray-400 outline-none transition-all focus:border-[#010737] focus:bg-gray-50 focus:ring-2 focus:ring-[#010737]/10 dark:border-slate-700 dark:bg-[#091723] dark:text-slate-100 dark:placeholder-slate-400 dark:focus:border-indigo-400 dark:focus:bg-[#091723] dark:focus:ring-indigo-400/20"
             />
           </div>
 
@@ -312,7 +312,7 @@ export default function History() {
               setModuleFilter(e.target.value);
               setVisibleCount(PAGE_STEP);
             }}
-            className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-900 outline-none focus:border-[#010737] dark:border-slate-700 dark:bg-[#091723] dark:text-slate-100"
+            className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-900 outline-none focus:border-[#010737] focus:bg-gray-50 dark:border-slate-700 dark:bg-[#091723] dark:text-slate-100 dark:focus:border-indigo-400 dark:focus:bg-[#091723]"
           >
             <option value="all">All Modules</option>
             {moduleOptions.map((mod) => (
@@ -328,7 +328,7 @@ export default function History() {
               setActionFilter(e.target.value);
               setVisibleCount(PAGE_STEP);
             }}
-            className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-900 outline-none focus:border-[#010737] dark:border-slate-700 dark:bg-[#091723] dark:text-slate-100"
+            className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-900 outline-none focus:border-[#010737] focus:bg-gray-50 dark:border-slate-700 dark:bg-[#091723] dark:text-slate-100 dark:focus:border-indigo-400 dark:focus:bg-[#091723]"
           >
             <option value="all">All Actions</option>
             <option value="login">Email Logins</option>
@@ -345,7 +345,7 @@ export default function History() {
               setUserFilter(e.target.value);
               setVisibleCount(PAGE_STEP);
             }}
-            className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-900 outline-none focus:border-[#010737] dark:border-slate-700 dark:bg-[#091723] dark:text-slate-100"
+            className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-900 outline-none focus:border-[#010737] focus:bg-gray-50 dark:border-slate-700 dark:bg-[#091723] dark:text-slate-100 dark:focus:border-indigo-400 dark:focus:bg-[#091723]"
           >
             <option value="all">All Users</option>
             {userOptions.map(([key, name]) => (
