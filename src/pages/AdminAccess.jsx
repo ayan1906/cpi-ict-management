@@ -5,6 +5,7 @@ import {
   Clock,
   Crown,
   Loader2,
+  LogIn,
   MailPlus,
   RefreshCw,
   Shield,
@@ -31,6 +32,7 @@ import {
   selectIsAdminOrPresident,
   selectIsPresident,
 } from "../store/slices/authSlice";
+import { selectHistory } from "../store/slices/historySlice";
 
 const inputClass =
   "w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-900 placeholder-gray-400 outline-none transition-colors focus:border-[#010737] dark:border-slate-700 dark:bg-[#091723] dark:text-slate-100 dark:placeholder-slate-400 dark:focus:border-indigo-400";
@@ -74,6 +76,7 @@ export default function AdminAccess() {
   const status = useSelector(selectAdminStatus);
   const saving = useSelector(selectAdminSaving);
   const error = useSelector(selectAdminError);
+  const historyItems = useSelector(selectHistory);
 
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState("member");
@@ -97,16 +100,33 @@ export default function AdminAccess() {
     [users]
   );
 
+  const recentEmailLogins = useMemo(() => {
+    const loginLogs = historyItems.filter((item) => item.action === "login");
+    if (loginLogs.length > 0) return loginLogs.slice(0, 12);
+    return [...users]
+      .filter((u) => u.lastSignInAt)
+      .sort((a, b) => new Date(b.lastSignInAt) - new Date(a.lastSignInAt))
+      .slice(0, 12)
+      .map((u) => ({
+        id: u.id,
+        userName: u.fullName || u.email,
+        userEmail: u.email,
+        userRole: u.role,
+        summary: `Last email sign-in (${u.email})`,
+        createdAt: u.lastSignInAt,
+      }));
+  }, [historyItems, users]);
+
   if (!isAdminOrPresident) {
     return (
       <div className="mx-auto max-w-lg rounded-xl border border-gray-200/80 bg-white p-6 text-center dark:border-slate-800 dark:bg-[#0d1f30]">
         <Shield className="mx-auto h-10 w-10 text-amber-500" />
         <h1 className="mt-3 text-lg font-semibold text-gray-900 dark:text-white">
-          President &amp; Admin Only
+          Main Admin &amp; Admin Only
         </h1>
         <p className="mt-1.5 text-xs text-gray-500 dark:text-slate-400">
-          Only the Main President or an Admin can view and manage user roles and
-          dashboard access.
+          Only the Main Admin or an Admin can view email logins and manage user
+          roles and dashboard access.
         </p>
         <Link
           to="/dashboard"
@@ -174,7 +194,7 @@ export default function AdminAccess() {
 
     if (existingUser) {
       if (existingUser.role === "president") {
-        setNotice("That email belongs to the Main President.");
+        setNotice("That email belongs to the Main Admin account.");
         return;
       }
       try {
@@ -204,7 +224,7 @@ export default function AdminAccess() {
       ).unwrap();
       setInviteEmail("");
       setNotice(
-        `Pre-authorized ${normalized}. They will receive access automatically upon Google sign-in.`
+        `Pre-authorized ${normalized}. They will receive access automatically upon email sign-in.`
       );
     } catch {
       // handled by slice
@@ -216,14 +236,14 @@ export default function AdminAccess() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-[11px] font-semibold tracking-wider text-sky-600 uppercase dark:text-sky-400">
-            CPI ICT CLUB &middot; PRESIDENT CONTROLS
+            CPI ICT CLUB &middot; MAIN ADMIN CONTROLS
           </p>
           <h1 className="mt-0.5 text-xl font-semibold tracking-tight text-gray-900 sm:text-2xl dark:text-slate-100">
             Admin &amp; Dashboard Access Management
           </h1>
           <p className="mt-0.5 text-xs text-gray-500 sm:text-sm dark:text-slate-400">
-            Manage who is an Admin and control which Google-authenticated users
-            have dashboard access
+            See every user who logged in with email, assign Admin roles, and
+            control dashboard access
           </p>
         </div>
 
@@ -276,7 +296,7 @@ export default function AdminAccess() {
         <StatCard
           icon={Users}
           iconColor="text-sky-600 dark:text-sky-400"
-          label="Total Google Users"
+          label="Total Email Accounts"
           value={stats.totalUsers}
         />
         <StatCard
@@ -339,12 +359,12 @@ export default function AdminAccess() {
         <div className="mb-3 flex items-center gap-2">
           <MailPlus className="h-4 w-4 text-sky-600 dark:text-sky-400" />
           <h2 className="text-sm font-semibold text-gray-900 dark:text-slate-100">
-            Pre-Authorize Google Email
+            Pre-Authorize Email Address
           </h2>
         </div>
         <p className="mb-3 text-xs text-gray-500 dark:text-slate-400">
-          Assign a role and dashboard access to a Google email before they sign
-          in for the first time (or update an existing user directly).
+          Assign a role and dashboard access to an email before they register or
+          sign in (or update an existing user directly).
         </p>
 
         <form
@@ -357,7 +377,7 @@ export default function AdminAccess() {
               required
               value={inviteEmail}
               onChange={(e) => setInviteEmail(e.target.value)}
-              placeholder="member@gmail.com"
+              placeholder="member@example.com"
               className={inputClass}
             />
           </div>
@@ -450,12 +470,12 @@ export default function AdminAccess() {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-semibold text-gray-900 dark:text-slate-100">
-              Registered Google Accounts ({users.length})
+              Registered Email Accounts ({users.length})
             </h2>
             <p className="text-xs text-gray-500 dark:text-slate-400">
               {isPresident
-                ? "As Main President, you can assign Admin roles and grant or revoke Dashboard Access."
-                : "As Admin, you can grant or revoke Dashboard Access for Members. Only the Main President can assign or remove Admins."}
+                ? "As Main Admin, you can see everyone who logged in with email, assign Admin roles, and grant or revoke Dashboard Access."
+                : "As Admin, you can grant or revoke Dashboard Access for Members. Only the Main Admin can assign or remove Admins."}
             </p>
           </div>
         </div>
@@ -464,39 +484,29 @@ export default function AdminAccess() {
           <table className="w-full border-collapse text-left text-xs">
             <thead>
               <tr className="border-b border-gray-200/80 text-[11px] font-semibold tracking-wider text-gray-500 uppercase dark:border-slate-800 dark:text-slate-400">
-                <th className="py-2.5 pr-4">User</th>
+                <th className="py-2.5 pr-4">User / Email</th>
                 <th className="py-2.5 pr-4">Role</th>
                 <th className="py-2.5 pr-4">Dashboard Access</th>
-                <th className="py-2.5 pr-4">Last Sign-In</th>
+                <th className="py-2.5 pr-4">Last Email Login</th>
                 <th className="py-2.5 text-right">Controls</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 dark:divide-slate-800/80">
               {users.map((u) => {
-                const isMainPresidentRow = u.role === "president";
-                const canChangeRole = isPresident && !isMainPresidentRow;
+                const isMainAdminRow = u.role === "president";
+                const canChangeRole = isPresident && !isMainAdminRow;
                 const canToggleAccess =
-                  !isMainPresidentRow &&
-                  (isPresident || u.role === "member");
+                  !isMainAdminRow && (isPresident || u.role === "member");
 
                 return (
                   <tr key={u.id}>
                     <td className="py-3 pr-4">
                       <div className="flex items-center gap-2.5">
-                        {u.avatarUrl ? (
-                          <img
-                            src={u.avatarUrl}
-                            alt={u.fullName}
-                            className="h-8 w-8 rounded-full object-cover"
-                            referrerPolicy="no-referrer"
-                          />
-                        ) : (
-                          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#010737] text-xs font-semibold text-white">
-                            {(u.fullName || u.email || "U")
-                              .charAt(0)
-                              .toUpperCase()}
-                          </div>
-                        )}
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#010737] text-xs font-semibold text-white">
+                          {(u.fullName || u.email || "U")
+                            .charAt(0)
+                            .toUpperCase()}
+                        </div>
                         <div>
                           <p className="font-medium text-gray-900 dark:text-slate-100">
                             {u.fullName || u.email}
@@ -509,10 +519,10 @@ export default function AdminAccess() {
                     </td>
 
                     <td className="py-3 pr-4">
-                      {isMainPresidentRow ? (
+                      {isMainAdminRow ? (
                         <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300">
                           <Crown className="h-3 w-3" />
-                          <span>Main President</span>
+                          <span>Main Admin</span>
                         </span>
                       ) : canChangeRole ? (
                         <select
@@ -554,7 +564,7 @@ export default function AdminAccess() {
                     </td>
 
                     <td className="py-3 text-right">
-                      {isMainPresidentRow ? (
+                      {isMainAdminRow ? (
                         <span className="text-[11px] text-gray-400 dark:text-slate-500">
                           Protected
                         </span>
@@ -573,7 +583,7 @@ export default function AdminAccess() {
                         </button>
                       ) : (
                         <span className="text-[11px] text-gray-400 dark:text-slate-500">
-                          President Only
+                          Main Admin Only
                         </span>
                       )}
                     </td>
@@ -586,10 +596,10 @@ export default function AdminAccess() {
 
         <div className="space-y-3 md:hidden">
           {users.map((u) => {
-            const isMainPresidentRow = u.role === "president";
-            const canChangeRole = isPresident && !isMainPresidentRow;
+            const isMainAdminRow = u.role === "president";
+            const canChangeRole = isPresident && !isMainAdminRow;
             const canToggleAccess =
-              !isMainPresidentRow && (isPresident || u.role === "member");
+              !isMainAdminRow && (isPresident || u.role === "member");
 
             return (
               <div
@@ -604,6 +614,9 @@ export default function AdminAccess() {
                     <p className="truncate text-[11px] text-gray-500 dark:text-slate-400">
                       {u.email}
                     </p>
+                    <p className="mt-0.5 text-[10px] text-gray-400 dark:text-slate-500">
+                      Last login: {formatDate(u.lastSignInAt)}
+                    </p>
                   </div>
                   <span
                     className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium ${
@@ -616,7 +629,7 @@ export default function AdminAccess() {
                   </span>
                 </div>
 
-                {!isMainPresidentRow && (
+                {!isMainAdminRow && (
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-gray-200/70 pt-2.5 dark:border-slate-800">
                     {canChangeRole ? (
                       <select
@@ -654,6 +667,55 @@ export default function AdminAccess() {
             );
           })}
         </div>
+      </section>
+
+      <section className="rounded-xl border border-gray-200/80 bg-white p-5 dark:border-slate-800 dark:bg-[#0d1f30]">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <LogIn className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+            <h2 className="text-sm font-semibold text-gray-900 dark:text-slate-100">
+              Recent Email Logins
+            </h2>
+          </div>
+          <Link
+            to="/history"
+            className="text-xs font-medium text-sky-600 hover:underline dark:text-sky-400"
+          >
+            View Full History
+          </Link>
+        </div>
+
+        {recentEmailLogins.length === 0 ? (
+          <p className="text-xs text-gray-500 dark:text-slate-400">
+            No email logins recorded yet.
+          </p>
+        ) : (
+          <div className="divide-y divide-gray-100 dark:divide-slate-800/80">
+            {recentEmailLogins.map((entry) => (
+              <div
+                key={entry.id}
+                className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs"
+              >
+                <div className="min-w-0">
+                  <p className="font-medium text-gray-900 dark:text-slate-100">
+                    {entry.userName}{" "}
+                    {entry.userEmail ? (
+                      <span className="font-normal text-gray-500 dark:text-slate-400">
+                        ({entry.userEmail})
+                      </span>
+                    ) : null}
+                  </p>
+                  <p className="text-[11px] text-gray-500 dark:text-slate-400">
+                    {entry.summary}
+                  </p>
+                </div>
+                <span className="text-[11px] text-gray-400 dark:text-slate-500">
+                  {formatDate(entry.createdAt)}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

@@ -1,10 +1,12 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { setAuditActor } from "../../lib/auditLogger";
+import { logAuditEvent, setAuditActor } from "../../lib/auditLogger";
 import {
   isSupabaseConfigured,
   requireSupabase,
   supabase,
 } from "../../lib/supabaseClient";
+
+export const MAIN_ADMIN_EMAIL = "adasr0099@gmail.com";
 
 const mapSessionUser = (user) => {
   if (!user) return null;
@@ -23,13 +25,16 @@ const mapSessionUser = (user) => {
 
 const mapProfileRow = (row) => {
   if (!row) return null;
+  const isMainAdminEmail =
+    String(row.email || "").trim().toLowerCase() === MAIN_ADMIN_EMAIL;
+  const role = isMainAdminEmail ? "president" : row.role ?? "member";
   return {
     id: row.id,
     email: row.email ?? "",
     fullName: row.full_name ?? "",
     avatarUrl: row.avatar_url ?? "",
-    role: row.role ?? "member",
-    dashboardAccess: Boolean(row.dashboard_access || row.role === "president"),
+    role,
+    dashboardAccess: Boolean(row.dashboard_access || role === "president"),
     lastSignInAt: row.last_sign_in_at ?? null,
     createdAt: row.created_at ?? new Date().toISOString(),
   };
@@ -117,25 +122,214 @@ export const initializeAuth = createAsyncThunk(
   }
 );
 
-export const signInWithGoogle = createAsyncThunk(
-  "auth/signInWithGoogle",
-  async (redirectPath = "/dashboard", { rejectWithValue }) => {
+export const signInWithEmail = createAsyncThunk(
+  "auth/signInWithEmail",
+  async ({ email, password }, { dispatch, rejectWithValue }) => {
     try {
       const client = requireSupabase();
-      const normalizedPath = redirectPath.startsWith("/")
-        ? redirectPath
-        : `/${redirectPath}`;
-      const { error } = await client.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: `${window.location.origin}${normalizedPath}`,
-          queryParams: {
-            prompt: "select_account",
+      const cleanEmail = String(email || "").trim().toLowerCase();
+      if (!cleanEmail || !password) {
+        throw new Error("Email and password are required.");
+      }
+
+      let { data, error } = await client.auth.signInWithPassword({
+        email: cleanEmail,
+        password,
+      });
+
+      // Bootstrap the initial Main Admin account in Supabase Auth on first login
+      if (
+        error &&
+        cleanEmail === MAIN_ADMIN_EMAIL &&
+        password === "123456" &&
+        /invalid login credentials/i.test(error.message || "")
+      ) {
+        const signUpRes = await client.auth.signUp({
+          email: cleanEmail,
+          password,
+          options: {
+            data: { full_name: "Main Admin" },
           },
+        });
+
+        if (signUpRes.error) {
+          if (/already registered/i.test(signUpRes.error.message || "")) {
+            throw new Error("Invalid email or password.");
+          }
+          throw new Error(signUpRes.error.message);
+        }
+
+        if (!signUpRes.data?.session) {
+          return {
+            needsConfirmation: true,
+            email: cleanEmail,
+            session: null,
+            user: null,
+          };
+        }
+
+        data = signUpRes.data;
+        error = null;
+      }
+
+      if (error) throw new Error(error.message);
+
+      const session = data?.session ?? null;
+      const user = mapSessionUser(data?.user ?? session?.user);
+
+      if (session && user) {
+        const profile = await dispatch(syncCurrentUserProfile()).unwrap();
+        setAuditActor(profile);
+        await logAuditEvent({
+          action: "login",
+          entityType: "user_profiles",
+          entityId: user.id,
+          entityLabel: cleanEmail,
+          summary: `Signed in with email (${cleanEmail})`,
+        });
+      }
+
+      return {
+        needsConfirmation: false,
+        email: cleanEmail,
+        session: session
+          ? {
+              accessToken: session.access_token,
+              expiresAt: session.expires_at,
+            }
+          : null,
+        user,
+      };
+    } catch (err) {
+      return rejectWithValue(err.message);
+    }
+  }
+);
+
+export const signUpWithEmail = createAsyncThunk(
+  "auth/signUpWithEmail",
+  async ({ fullName, email, password }, { dispatch, rejectWithValue }) => {
+    try {
+      const client = requireSupabase();
+      const cleanEmail = String(email || "").trim().toLowerCase();
+      const cleanName =
+        String(fullName || "").trim() || cleanEmail.split("@")[0] || "Member";
+
+      if (!cleanEmail || !password) {
+        throw new Error("Email and password are required.");
+      }
+      if (password.length < 6) {
+        throw new Error("Password must be at least 6 characters.");
+      }
+
+      const { data, error } = await client.auth.signUp({
+        email: cleanEmail,
+        password,
+        options: {
+          data: { full_name: cleanName },
         },
       });
+
       if (error) throw new Error(error.message);
-      return true;
+
+      if (!data?.session) {
+        return {
+          needsConfirmation: true,
+          email: cleanEmail,
+          session: null,
+          user: null,
+        };
+      }
+
+      const user = mapSessionUser(data.user ?? data.session.user);
+      const profile = await dispatch(syncCurrentUserProfile()).unwrap();
+      setAuditActor(profile);
+
+      await logAuditEvent({
+        action: "login",
+        entityType: "user_profiles",
+        entityId: user.id,
+        entityLabel: cleanEmail,
+        summary: `Registered and signed in with email (${cleanEmail})`,
+      });
+
+      return {
+        needsConfirmation: false,
+        email: cleanEmail,
+        session: {
+          accessToken: data.session.access_token,
+          expiresAt: data.session.expires_at,
+        },
+        user,
+      };
+    } catch (err) {
+      return rejectWithValue(err.message);
+    }
+  }
+);
+
+export const updateAccountCredentials = createAsyncThunk(
+  "auth/updateAccountCredentials",
+  async ({ fullName, email, newPassword }, { dispatch, getState, rejectWithValue }) => {
+    try {
+      const client = requireSupabase();
+      const currentUser = getState().auth.user;
+      const updatePayload = {};
+
+      if (fullName && fullName.trim()) {
+        updatePayload.data = { full_name: fullName.trim() };
+      }
+      if (
+        email &&
+        email.trim().toLowerCase() !==
+          String(currentUser?.email || "").trim().toLowerCase()
+      ) {
+        updatePayload.email = email.trim().toLowerCase();
+      }
+      if (newPassword) {
+        if (newPassword.length < 6) {
+          throw new Error("New password must be at least 6 characters.");
+        }
+        updatePayload.password = newPassword;
+      }
+
+      if (Object.keys(updatePayload).length === 0) {
+        throw new Error("Nothing to update.");
+      }
+
+      const { data, error } = await client.auth.updateUser(updatePayload);
+      if (error) throw new Error(error.message);
+
+      if (fullName && fullName.trim() && currentUser?.id) {
+        await client
+          .from("user_profiles")
+          .update({
+            full_name: fullName.trim(),
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", currentUser.id);
+      }
+
+      await dispatch(syncCurrentUserProfile());
+
+      await logAuditEvent({
+        action: "settings_update",
+        entityType: "user_profiles",
+        entityId: currentUser?.id || "",
+        entityLabel: currentUser?.email || "Account",
+        summary: `Updated account credentials (${[
+          fullName?.trim() ? "Name" : null,
+          updatePayload.email ? "Email" : null,
+          newPassword ? "Password" : null,
+        ]
+          .filter(Boolean)
+          .join(", ")})`,
+      });
+
+      return {
+        user: mapSessionUser(data?.user),
+        emailChanged: Boolean(updatePayload.email),
+      };
     } catch (err) {
       return rejectWithValue(err.message);
     }
@@ -167,6 +361,7 @@ const initialState = {
   profileLoading: false,
   authError: null,
   profileError: null,
+  confirmationEmail: "",
 };
 
 const authSlice = createSlice({
@@ -198,6 +393,7 @@ const authSlice = createSlice({
     clearAuthError(state) {
       state.authError = null;
       state.profileError = null;
+      state.confirmationEmail = "";
     },
   },
   extraReducers: (builder) => {
@@ -230,16 +426,46 @@ const authSlice = createSlice({
         state.profileError =
           action.payload || "Failed to load user access profile.";
       })
-      .addCase(signInWithGoogle.pending, (state) => {
+      .addCase(signInWithEmail.pending, (state) => {
         state.loading = true;
         state.authError = null;
+        state.confirmationEmail = "";
       })
-      .addCase(signInWithGoogle.fulfilled, (state) => {
+      .addCase(signInWithEmail.fulfilled, (state, action) => {
         state.loading = false;
+        if (action.payload.needsConfirmation) {
+          state.confirmationEmail = action.payload.email;
+        } else {
+          state.session = action.payload.session;
+          state.user = action.payload.user;
+        }
       })
-      .addCase(signInWithGoogle.rejected, (state, action) => {
+      .addCase(signInWithEmail.rejected, (state, action) => {
         state.loading = false;
-        state.authError = action.payload || "Google sign-in failed.";
+        state.authError = action.payload || "Email sign-in failed.";
+      })
+      .addCase(signUpWithEmail.pending, (state) => {
+        state.loading = true;
+        state.authError = null;
+        state.confirmationEmail = "";
+      })
+      .addCase(signUpWithEmail.fulfilled, (state, action) => {
+        state.loading = false;
+        if (action.payload.needsConfirmation) {
+          state.confirmationEmail = action.payload.email;
+        } else {
+          state.session = action.payload.session;
+          state.user = action.payload.user;
+        }
+      })
+      .addCase(signUpWithEmail.rejected, (state, action) => {
+        state.loading = false;
+        state.authError = action.payload || "Registration failed.";
+      })
+      .addCase(updateAccountCredentials.fulfilled, (state, action) => {
+        if (action.payload.user) {
+          state.user = action.payload.user;
+        }
       })
       .addCase(signOutUser.fulfilled, (state) => {
         state.session = null;
@@ -247,6 +473,7 @@ const authSlice = createSlice({
         state.profile = null;
         state.authError = null;
         state.profileError = null;
+        state.confirmationEmail = "";
       })
       .addCase(signOutUser.rejected, (state, action) => {
         state.authError = action.payload || "Failed to sign out.";
@@ -268,6 +495,7 @@ export const selectAuthLoading = (state) => state.auth.loading;
 export const selectProfileLoading = (state) => state.auth.profileLoading;
 export const selectAuthError = (state) => state.auth.authError;
 export const selectProfileError = (state) => state.auth.profileError;
+export const selectConfirmationEmail = (state) => state.auth.confirmationEmail;
 export const selectUserRole = (state) => state.auth.profile?.role ?? "member";
 export const selectIsPresident = (state) =>
   state.auth.profile?.role === "president";

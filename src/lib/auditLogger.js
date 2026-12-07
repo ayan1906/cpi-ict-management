@@ -213,6 +213,8 @@ export async function logAuditEvent({
         resolvedSummary = `Added "${resolvedLabel}" in ${meta.module}`;
       } else if (action === "delete") {
         resolvedSummary = `Deleted "${resolvedLabel}" from ${meta.module}`;
+      } else if (action === "login") {
+        resolvedSummary = `Signed in with email (${actor.email || resolvedLabel})`;
       } else if (action === "settings_update") {
         const changedNames = resolvedChanges.map((c) => c.label).join(", ");
         resolvedSummary = changedNames

@@ -51,6 +51,11 @@ const ACTION_BADGES = {
     classes:
       "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30",
   },
+  login: {
+    label: "Email Login",
+    classes:
+      "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30",
+  },
 };
 
 const formatDateTime = (iso) => {
@@ -326,6 +331,7 @@ export default function History() {
             className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-900 outline-none focus:border-[#010737] dark:border-slate-700 dark:bg-[#091723] dark:text-slate-100"
           >
             <option value="all">All Actions</option>
+            <option value="login">Email Logins</option>
             <option value="create">Created</option>
             <option value="update">Updated</option>
             <option value="delete">Deleted</option>

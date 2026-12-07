@@ -80,7 +80,7 @@ export default function Navbar() {
   const avatarUrl = profile?.avatarUrl || user?.avatarUrl || "";
   const roleLabel =
     profile?.role === "president"
-      ? "President"
+      ? "Main Admin"
       : profile?.role === "admin"
         ? "Admin"
         : "Member";

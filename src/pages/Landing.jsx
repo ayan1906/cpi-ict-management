@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import {
   ArrowRight,
   CalendarDays,
@@ -6,6 +6,7 @@ import {
   Cpu,
   History,
   LayoutDashboard,
+  LogIn,
   LogOut,
   Mail,
   MapPin,
@@ -19,10 +20,8 @@ import {
 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
-import GoogleSignInButton from "../components/GoogleSignInButton";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import {
-  selectAuthError,
   selectAuthUser,
   selectHasDashboardAccess,
   selectUserProfile,
@@ -75,15 +74,15 @@ const managementHighlights = [
   },
   {
     icon: ShieldCheck,
-    title: "President-Controlled Access",
+    title: "Main Admin Access Control",
     description:
-      "The Club President manages who becomes an Admin and who receives dashboard access after signing in with Google.",
+      "The Main Admin manages who is an Admin, sees who logged in with email, and controls dashboard access.",
   },
   {
     icon: History,
     title: "Full Change History",
     description:
-      "Every create, edit, delete, and permission change made by any user is recorded in the live History log.",
+      "Every email login, create, edit, delete, and permission change made by any user is recorded in the History log.",
   },
   {
     icon: Wallet,
@@ -100,9 +99,6 @@ export default function Landing() {
   const user = useSelector(selectAuthUser);
   const profile = useSelector(selectUserProfile);
   const hasAccess = useSelector(selectHasDashboardAccess);
-  const authError = useSelector(selectAuthError);
-
-  const [configNotice, setConfigNotice] = useState(false);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -119,7 +115,7 @@ export default function Landing() {
 
   const roleLabel =
     profile?.role === "president"
-      ? "President"
+      ? "Main Admin"
       : profile?.role === "admin"
         ? "Admin"
         : "Member";
@@ -193,14 +189,6 @@ export default function Landing() {
                   to="/dashboard"
                   className="inline-flex items-center gap-2 rounded-lg bg-[#010737] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#020c54] dark:border dark:border-slate-700"
                 >
-                  {user.avatarUrl ? (
-                    <img
-                      src={user.avatarUrl}
-                      alt={user.fullName}
-                      className="h-5 w-5 rounded-full object-cover"
-                      referrerPolicy="no-referrer"
-                    />
-                  ) : null}
                   <span>
                     {hasAccess ? "President's Dashboard" : "Access Status"}
                   </span>
@@ -217,27 +205,19 @@ export default function Landing() {
                 </button>
               </div>
             ) : (
-              <GoogleSignInButton
-                label="Sign in with Google"
-                className="py-2 text-xs sm:text-sm"
-                onUnavailable={() => setConfigNotice(true)}
-              />
+              <Link
+                to="/login"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#010737] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#020c54] sm:text-sm dark:border dark:border-slate-700"
+              >
+                <LogIn className="h-4 w-4" />
+                <span>Sign In</span>
+              </Link>
             )}
           </div>
         </div>
       </header>
 
       <main>
-        {(configNotice || authError) && (
-          <div className="mx-auto mt-4 max-w-6xl px-4 sm:px-6">
-            <div className="rounded-lg border border-amber-300/70 bg-amber-50 px-4 py-3 text-xs text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
-              {authError
-                ? authError
-                : "Supabase is not configured yet. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env and enable the Google provider in Supabase Authentication."}
-            </div>
-          </div>
-        )}
-
         <section
           id="about"
           className="mx-auto max-w-6xl px-4 pt-12 pb-14 sm:px-6 sm:pt-16 sm:pb-20"
@@ -278,11 +258,14 @@ export default function Landing() {
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 ) : (
-                  <GoogleSignInButton
-                    label="Continue with Google"
-                    className="px-5 py-3"
-                    onUnavailable={() => setConfigNotice(true)}
-                  />
+                  <Link
+                    to="/login"
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#010737] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#020c54] dark:border dark:border-slate-700"
+                  >
+                    <LogIn className="h-4 w-4" />
+                    <span>Login with Email</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
                 )}
 
                 <a
@@ -298,7 +281,7 @@ export default function Landing() {
                   <span>
                     Signed in as{" "}
                     <strong className="text-gray-900 dark:text-white">
-                      {profile.fullName || user.email}
+                      {profile.email || user.email}
                     </strong>
                   </span>
                   <span className="rounded bg-sky-100 px-1.5 py-0.5 font-semibold text-sky-700 dark:bg-sky-500/20 dark:text-sky-300">
@@ -330,7 +313,7 @@ export default function Landing() {
                       {settings.clubName} Portal
                     </h2>
                     <p className="text-xs text-gray-500 dark:text-slate-400">
-                      {settings.tagline} &middot; Google Auth via Supabase
+                      {settings.tagline} &middot; Email Auth via Supabase
                     </p>
                   </div>
                 </div>
@@ -339,19 +322,19 @@ export default function Landing() {
                   <div className="rounded-xl bg-gray-50 p-3.5 dark:bg-[#091723]">
                     <Users className="h-5 w-5 text-sky-600 dark:text-sky-400" />
                     <p className="mt-2 text-sm font-semibold text-gray-900 dark:text-white">
-                      Members & Panel
+                      Members &amp; Panel
                     </p>
                     <p className="mt-0.5 text-xs text-gray-500 dark:text-slate-400">
-                      Committee & student directory
+                      Committee &amp; student directory
                     </p>
                   </div>
                   <div className="rounded-xl bg-gray-50 p-3.5 dark:bg-[#091723]">
                     <CalendarDays className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
                     <p className="mt-2 text-sm font-semibold text-gray-900 dark:text-white">
-                      Events & Courses
+                      Events &amp; Courses
                     </p>
                     <p className="mt-0.5 text-xs text-gray-500 dark:text-slate-400">
-                      Activities, meetings & roll
+                      Activities, meetings &amp; roll
                     </p>
                   </div>
                   <div className="rounded-xl bg-gray-50 p-3.5 dark:bg-[#091723]">
@@ -360,7 +343,7 @@ export default function Landing() {
                       Club Finance
                     </p>
                     <p className="mt-0.5 text-xs text-gray-500 dark:text-slate-400">
-                      Donations, fees & ledger
+                      Donations, fees &amp; ledger
                     </p>
                   </div>
                   <div className="rounded-xl bg-gray-50 p-3.5 dark:bg-[#091723]">
@@ -369,7 +352,7 @@ export default function Landing() {
                       Audit History
                     </p>
                     <p className="mt-0.5 text-xs text-gray-500 dark:text-slate-400">
-                      Every user change tracked
+                      Every login &amp; edit tracked
                     </p>
                   </div>
                 </div>
@@ -388,7 +371,7 @@ export default function Landing() {
                 What We Focus On
               </p>
               <h2 className="mt-1 text-2xl font-bold text-gray-900 dark:text-white">
-                Core Club Tracks & Workshops
+                Core Club Tracks &amp; Workshops
               </h2>
               <p className="mt-2 text-sm text-gray-600 dark:text-slate-300">
                 Skill-building programs designed by students and mentors to
@@ -426,15 +409,15 @@ export default function Landing() {
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="max-w-2xl">
               <p className="text-xs font-semibold tracking-wider text-sky-600 uppercase dark:text-sky-400">
-                Administration & Transparency
+                Administration &amp; Transparency
               </p>
               <h2 className="mt-1 text-2xl font-bold text-gray-900 dark:text-white">
                 One Main President Dashboard
               </h2>
               <p className="mt-2 text-sm text-gray-600 dark:text-slate-300">
-                Sign in with your Google account. Once approved by the Club
-                President, collaborate across modules with every update logged
-                to the History page.
+                Sign in with your email and password. Once approved by the Main
+                Admin, collaborate across protected modules with every change
+                logged to the History page.
               </p>
             </div>
 
@@ -494,11 +477,13 @@ export default function Landing() {
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             ) : (
-              <GoogleSignInButton
-                label="Sign in with Google"
-                className="w-fit text-xs"
-                onUnavailable={() => setConfigNotice(true)}
-              />
+              <Link
+                to="/login"
+                className="inline-flex w-fit items-center gap-2 rounded-lg bg-[#010737] px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-[#020c54] dark:border dark:border-slate-700"
+              >
+                <LogIn className="h-3.5 w-3.5" />
+                <span>Login with Email</span>
+              </Link>
             )}
           </div>
         </section>

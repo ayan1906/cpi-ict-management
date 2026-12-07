@@ -20,7 +20,6 @@ export default function AccessPending() {
   const displayName =
     profile?.fullName || user?.fullName || user?.email || "Member";
   const displayEmail = profile?.email || user?.email || "";
-  const avatarUrl = profile?.avatarUrl || user?.avatarUrl || "";
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-gray-50 px-4 py-12 text-gray-900 dark:bg-[#091723] dark:text-slate-100">
@@ -34,24 +33,15 @@ export default function AccessPending() {
             Dashboard Access Pending
           </h1>
           <p className="mt-1.5 text-xs leading-relaxed text-gray-500 dark:text-slate-400">
-            Your Google account is signed in, but the Club President has not
-            granted dashboard access to this account yet.
+            Your email account is signed in and recorded, but the Main Admin has
+            not granted dashboard access to this account yet.
           </p>
         </div>
 
         <div className="mt-5 flex items-center gap-3 rounded-xl border border-gray-200/80 bg-gray-50 p-3.5 dark:border-slate-800 dark:bg-[#091723]">
-          {avatarUrl ? (
-            <img
-              src={avatarUrl}
-              alt={displayName}
-              className="h-10 w-10 rounded-full object-cover"
-              referrerPolicy="no-referrer"
-            />
-          ) : (
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#010737] text-sm font-semibold text-white">
-              {displayName.charAt(0).toUpperCase()}
-            </div>
-          )}
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#010737] text-sm font-semibold text-white">
+            {displayName.charAt(0).toUpperCase()}
+          </div>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-gray-900 dark:text-white">
               {displayName}

@@ -548,7 +548,7 @@ export default function Dashboard() {
 
             {manageableUsers.length === 0 ? (
               <p className="text-xs text-gray-500 dark:text-slate-400">
-                No other Google accounts have signed in yet. You can also
+                No other email accounts have signed in yet. You can also
                 pre-authorize emails in{" "}
                 <Link
                   to="/admin-access"

@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Database,
   Download,
+  KeyRound,
   Loader2,
   Moon,
   RefreshCw,
@@ -18,7 +19,12 @@ import { selectDashboardMetrics } from "../store/selectors/dashboardSelectors";
 import { fetchActivities } from "../store/slices/activitiesSlice";
 import { fetchAdminUsers } from "../store/slices/adminSlice";
 import { fetchAttendance } from "../store/slices/attendanceSlice";
-import { selectIsAdminOrPresident } from "../store/slices/authSlice";
+import {
+  selectAuthUser,
+  selectIsAdminOrPresident,
+  selectUserProfile,
+  updateAccountCredentials,
+} from "../store/slices/authSlice";
 import { fetchCommitteeMembers } from "../store/slices/committeeSlice";
 import { fetchCourseFees } from "../store/slices/courseFeesSlice";
 import { fetchCourses } from "../store/slices/coursesSlice";
@@ -168,6 +174,135 @@ function ClubProfileForm({ initialSettings, saving, onSave }) {
   );
 }
 
+function AccountSecuritySection({ user, profile }) {
+  const dispatch = useDispatch();
+  const [fullName, setFullName] = useState(
+    profile?.fullName || user?.fullName || ""
+  );
+  const [email, setEmail] = useState(profile?.email || user?.email || "");
+  const [newPassword, setNewPassword] = useState("");
+  const [savingAccount, setSavingAccount] = useState(false);
+  const [accountMessage, setAccountMessage] = useState("");
+  const [accountError, setAccountError] = useState("");
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSavingAccount(true);
+    setAccountMessage("");
+    setAccountError("");
+    try {
+      const res = await dispatch(
+        updateAccountCredentials({ fullName, email, newPassword })
+      ).unwrap();
+      setNewPassword("");
+      setAccountMessage(
+        res.emailChanged
+          ? "Credentials updated. Check your new email inbox to confirm the email change if confirmation is enabled."
+          : "Account credentials updated in Supabase."
+      );
+    } catch (err) {
+      setAccountError(
+        typeof err === "string" ? err : "Failed to update account credentials."
+      );
+    } finally {
+      setSavingAccount(false);
+    }
+  };
+
+  return (
+    <section className="rounded-xl border border-gray-200/80 bg-white p-5 dark:border-slate-800 dark:bg-[#0d1f30]">
+      <div className="mb-4 flex items-center gap-2">
+        <KeyRound
+          className="h-4 w-4 text-violet-600 dark:text-violet-400"
+          strokeWidth={2}
+        />
+        <div>
+          <h2 className="text-sm font-semibold text-gray-900 dark:text-slate-100">
+            Account &amp; Password Security
+          </h2>
+          <p className="text-xs text-gray-500 dark:text-slate-400">
+            Change your display name, login email, or password stored in
+            Supabase.
+          </p>
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+          <div>
+            <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-slate-300">
+              Full Name
+            </label>
+            <input
+              type="text"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder="Your name"
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-slate-300">
+              Login Email
+            </label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-slate-300">
+              New Password (optional)
+            </label>
+            <input
+              type="password"
+              minLength={6}
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="Min 6 characters"
+              className={inputClass}
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            {accountError && (
+              <span className="text-xs font-medium text-rose-600 dark:text-rose-400">
+                {accountError}
+              </span>
+            )}
+            {accountMessage && (
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 className="h-4 w-4" />
+                <span>{accountMessage}</span>
+              </span>
+            )}
+          </div>
+
+          <button
+            type="submit"
+            disabled={savingAccount || !isSupabaseConfigured}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#010737] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#020c54] disabled:opacity-50 dark:border dark:border-slate-700"
+          >
+            {savingAccount ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Save className="h-3.5 w-3.5" />
+            )}
+            <span>Update Account</span>
+          </button>
+        </div>
+      </form>
+    </section>
+  );
+}
+
 export default function Settings() {
   const dispatch = useDispatch();
   const settings = useSelector(selectClubSettings);
@@ -176,6 +311,8 @@ export default function Settings() {
   const theme = useSelector(selectTheme);
   const metrics = useSelector(selectDashboardMetrics);
   const isAdminOrPresident = useSelector(selectIsAdminOrPresident);
+  const user = useSelector(selectAuthUser);
+  const profile = useSelector(selectUserProfile);
 
   const [syncingAll, setSyncingAll] = useState(false);
   const [syncFeedback, setSyncFeedback] = useState("");
@@ -385,6 +522,14 @@ export default function Settings() {
           </section>
         </div>
       </div>
+
+      {user && (
+        <AccountSecuritySection
+          key={user.id}
+          user={user}
+          profile={profile}
+        />
+      )}
     </div>
   );
 }
