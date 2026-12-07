@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { motion } from "motion/react";
 import { useDispatch, useSelector } from "react-redux";
+import ScrollReveal from "../components/ScrollReveal";
 import { ENTITY_META } from "../lib/auditLogger";
 import { exportToCsv } from "../lib/exportCsv";
 import { fadeUpItem, staggerContainer } from "../lib/motionVariants";
@@ -302,7 +303,8 @@ export default function History() {
         />
       </motion.section>
 
-      <section className="rounded-xl border border-gray-200/80 bg-white p-4 dark:border-slate-800 dark:bg-[#0d1f30]">
+      <ScrollReveal>
+        <section className="rounded-xl border border-gray-200/80 bg-white p-4 dark:border-slate-800 dark:bg-[#0d1f30]">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
           <div className="relative md:col-span-1">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400" />
@@ -546,7 +548,8 @@ export default function History() {
             </>
           )}
         </div>
-      </section>
+        </section>
+      </ScrollReveal>
     </div>
   );
 }

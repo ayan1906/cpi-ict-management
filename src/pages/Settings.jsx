@@ -13,6 +13,7 @@ import {
   Sun,
 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
+import ScrollReveal from "../components/ScrollReveal";
 import { exportToCsv } from "../lib/exportCsv";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import { selectDashboardMetrics } from "../store/selectors/dashboardSelectors";
@@ -524,11 +525,13 @@ export default function Settings() {
       </div>
 
       {user && (
-        <AccountSecuritySection
-          key={user.id}
-          user={user}
-          profile={profile}
-        />
+        <ScrollReveal>
+          <AccountSecuritySection
+            key={user.id}
+            user={user}
+            profile={profile}
+          />
+        </ScrollReveal>
       )}
     </div>
   );

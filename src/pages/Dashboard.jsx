@@ -22,11 +22,13 @@ import {
 import { motion } from "motion/react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
+import ScrollReveal from "../components/ScrollReveal";
 import { exportToCsv } from "../lib/exportCsv";
 import {
   EASE_SMOOTH,
   fadeUpItem,
   staggerContainer,
+  VIEWPORT_CONFIG,
 } from "../lib/motionVariants";
 import { selectDashboardMetrics } from "../store/selectors/dashboardSelectors";
 import {
@@ -200,8 +202,9 @@ function MonthlyDonationChart({ data, chartMax }) {
           strokeLinejoin="round"
           strokeLinecap="round"
           initial={{ pathLength: 0, opacity: 0.4 }}
-          animate={{ pathLength: 1, opacity: 1 }}
-          transition={{ duration: 0.8, ease: EASE_SMOOTH }}
+          whileInView={{ pathLength: 1, opacity: 1 }}
+          viewport={VIEWPORT_CONFIG}
+          transition={{ duration: 0.85, ease: EASE_SMOOTH }}
         />
 
         {points.map((pt, idx) => (
@@ -211,8 +214,9 @@ function MonthlyDonationChart({ data, chartMax }) {
               cy={pt.y}
               r="3.5"
               initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: 0.15 + idx * 0.03, duration: 0.25 }}
+              whileInView={{ scale: 1, opacity: 1 }}
+              viewport={VIEWPORT_CONFIG}
+              transition={{ delay: 0.12 + idx * 0.03, duration: 0.25 }}
               className="fill-blue-600 dark:fill-blue-400"
             >
               <title>{`${pt.label}: ${formatCurrency(pt.amount)}`}</title>
@@ -443,87 +447,94 @@ export default function Dashboard() {
       </motion.section>
 
       <section className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
-        <div className="rounded-xl border border-gray-200/80 bg-white p-4 dark:border-slate-800 dark:bg-[#0d1f30]">
-          <div className="mb-3 flex items-center gap-2">
-            <TrendingUp
-              className="h-4 w-4 text-blue-600 dark:text-blue-400"
-              strokeWidth={2}
-            />
-            <h2 className="text-sm font-semibold text-gray-900 dark:text-slate-100">
-              Income Sources
-            </h2>
-          </div>
+        <ScrollReveal direction="left">
+          <div className="h-full rounded-xl border border-gray-200/80 bg-white p-4 dark:border-slate-800 dark:bg-[#0d1f30]">
+            <div className="mb-3 flex items-center gap-2">
+              <TrendingUp
+                className="h-4 w-4 text-blue-600 dark:text-blue-400"
+                strokeWidth={2}
+              />
+              <h2 className="text-sm font-semibold text-gray-900 dark:text-slate-100">
+                Income Sources
+              </h2>
+            </div>
 
-          <div className="space-y-2.5 text-sm">
-            {incomeRows.map((row) => (
-              <div
-                key={row.label}
-                className="flex items-center justify-between text-gray-600 dark:text-slate-300"
-              >
-                <span>{row.label}</span>
-                <span className="font-medium text-gray-900 dark:text-slate-100">
-                  {formatCurrency(row.amount)}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-gray-200/80 bg-white p-4 dark:border-slate-800 dark:bg-[#0d1f30]">
-          <div className="mb-3 flex items-center gap-2">
-            <Crown
-              className="h-4 w-4 text-amber-500 dark:text-amber-400"
-              strokeWidth={2}
-            />
-            <h2 className="text-sm font-semibold text-gray-900 dark:text-slate-100">
-              Expense by Category
-            </h2>
-          </div>
-
-          {metrics.expenseByCategory.length === 0 ? (
-            <p className="text-sm text-gray-500 dark:text-slate-400">
-              No data yet!
-            </p>
-          ) : (
             <div className="space-y-2.5 text-sm">
-              {metrics.expenseByCategory.map((item) => (
+              {incomeRows.map((row) => (
                 <div
-                  key={item.category}
+                  key={row.label}
                   className="flex items-center justify-between text-gray-600 dark:text-slate-300"
                 >
-                  <span>{item.category}</span>
+                  <span>{row.label}</span>
                   <span className="font-medium text-gray-900 dark:text-slate-100">
-                    {formatCurrency(item.amount)}
+                    {formatCurrency(row.amount)}
                   </span>
                 </div>
               ))}
             </div>
-          )}
-        </div>
+          </div>
+        </ScrollReveal>
+
+        <ScrollReveal direction="right" delay={0.05}>
+          <div className="h-full rounded-xl border border-gray-200/80 bg-white p-4 dark:border-slate-800 dark:bg-[#0d1f30]">
+            <div className="mb-3 flex items-center gap-2">
+              <Crown
+                className="h-4 w-4 text-amber-500 dark:text-amber-400"
+                strokeWidth={2}
+              />
+              <h2 className="text-sm font-semibold text-gray-900 dark:text-slate-100">
+                Expense by Category
+              </h2>
+            </div>
+
+            {metrics.expenseByCategory.length === 0 ? (
+              <p className="text-sm text-gray-500 dark:text-slate-400">
+                No data yet!
+              </p>
+            ) : (
+              <div className="space-y-2.5 text-sm">
+                {metrics.expenseByCategory.map((item) => (
+                  <div
+                    key={item.category}
+                    className="flex items-center justify-between text-gray-600 dark:text-slate-300"
+                  >
+                    <span>{item.category}</span>
+                    <span className="font-medium text-gray-900 dark:text-slate-100">
+                      {formatCurrency(item.amount)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </ScrollReveal>
       </section>
 
-      <section className="rounded-xl border border-gray-200/80 bg-white p-4 dark:border-slate-800 dark:bg-[#0d1f30]">
-        <div className="mb-3 flex items-center gap-2">
-          <BarChart3
-            className="h-4 w-4 text-sky-600 dark:text-sky-400"
-            strokeWidth={2}
+      <ScrollReveal>
+        <section className="rounded-xl border border-gray-200/80 bg-white p-4 dark:border-slate-800 dark:bg-[#0d1f30]">
+          <div className="mb-3 flex items-center gap-2">
+            <BarChart3
+              className="h-4 w-4 text-sky-600 dark:text-sky-400"
+              strokeWidth={2}
+            />
+            <h2 className="text-sm font-semibold text-gray-900 dark:text-slate-100">
+              Donation Collected per Month (Max:{" "}
+              {metrics.chartMax.toLocaleString("en-US")})
+            </h2>
+          </div>
+
+          <MonthlyDonationChart
+            data={metrics.monthlyDonations}
+            chartMax={metrics.chartMax}
           />
-          <h2 className="text-sm font-semibold text-gray-900 dark:text-slate-100">
-            Donation Collected per Month (Max:{" "}
-            {metrics.chartMax.toLocaleString("en-US")})
-          </h2>
-        </div>
-
-        <MonthlyDonationChart
-          data={metrics.monthlyDonations}
-          chartMax={metrics.chartMax}
-        />
-      </section>
+        </section>
+      </ScrollReveal>
 
       <motion.section
-        variants={staggerContainer(0.06, 0.15)}
+        variants={staggerContainer(0.07, 0.05)}
         initial="hidden"
-        animate="visible"
+        whileInView="visible"
+        viewport={VIEWPORT_CONFIG}
         className="grid grid-cols-1 gap-3.5 lg:grid-cols-2"
       >
         {statusCards.map((card) => (
@@ -537,7 +548,8 @@ export default function Dashboard() {
         }`}
       >
         {isAdminOrPresident && (
-          <div className="rounded-xl border border-gray-200/80 bg-white p-4 dark:border-slate-800 dark:bg-[#0d1f30]">
+          <ScrollReveal direction="left">
+            <div className="h-full rounded-xl border border-gray-200/80 bg-white p-4 dark:border-slate-800 dark:bg-[#0d1f30]">
             <div className="mb-3 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <ShieldCheck
@@ -676,9 +688,11 @@ export default function Dashboard() {
               </div>
             )}
           </div>
+          </ScrollReveal>
         )}
 
-        <div className="rounded-xl border border-gray-200/80 bg-white p-4 dark:border-slate-800 dark:bg-[#0d1f30]">
+        <ScrollReveal direction={isAdminOrPresident ? "right" : "up"} delay={0.05}>
+          <div className="h-full rounded-xl border border-gray-200/80 bg-white p-4 dark:border-slate-800 dark:bg-[#0d1f30]">
           <div className="mb-3 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <History
@@ -727,6 +741,7 @@ export default function Dashboard() {
             </div>
           )}
         </div>
+        </ScrollReveal>
       </section>
     </div>
   );

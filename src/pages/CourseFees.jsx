@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import AnimatedModal from "../components/AnimatedModal";
+import ScrollReveal from "../components/ScrollReveal";
 import { exportToCsv } from "../lib/exportCsv";
 import {
   clearCourseFeesError,
@@ -326,7 +327,8 @@ export default function CourseFees() {
         </div>
       )}
 
-      <section className="overflow-hidden rounded-xl border border-gray-200/80 bg-white dark:border-slate-800 dark:bg-[#0d1f30]">
+      <ScrollReveal>
+        <section className="overflow-hidden rounded-xl border border-gray-200/80 bg-white dark:border-slate-800 dark:bg-[#0d1f30]">
         <div className="flex flex-col gap-3 border-b border-gray-200/80 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
           <div className="flex items-center gap-2">
             <h2 className="text-sm font-semibold text-gray-900 dark:text-slate-100">
@@ -616,7 +618,8 @@ export default function CourseFees() {
             </div>
           </div>
         )}
-      </section>
+        </section>
+      </ScrollReveal>
 
       <AnimatedModal open={modalOpen} onClose={closeModal}>
             <div className="mb-4 flex items-center justify-between">

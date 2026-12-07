@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import AnimatedModal from "../components/AnimatedModal";
+import ScrollReveal from "../components/ScrollReveal";
 import { exportToCsv } from "../lib/exportCsv";
 import { selectMonthlyDonationSummary } from "../store/selectors/dashboardSelectors";
 import {
@@ -245,7 +246,8 @@ export default function MonthlyDonation() {
         ))}
       </section>
 
-      <section className="overflow-hidden rounded-xl border border-gray-200/80 bg-white dark:border-slate-800 dark:bg-[#0d1f30]">
+      <ScrollReveal>
+        <section className="overflow-hidden rounded-xl border border-gray-200/80 bg-white dark:border-slate-800 dark:bg-[#0d1f30]">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
@@ -370,7 +372,8 @@ export default function MonthlyDonation() {
             </div>
           </div>
         )}
-      </section>
+        </section>
+      </ScrollReveal>
 
       <AnimatedModal open={modalOpen} onClose={closeModal} maxWidthClass="max-w-md">
             <div className="mb-4 flex items-center justify-between">

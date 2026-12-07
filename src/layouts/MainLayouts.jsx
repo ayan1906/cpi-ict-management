@@ -4,6 +4,7 @@ import { useSelector } from "react-redux";
 import { Outlet, useLocation } from "react-router-dom";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
+import ScrollProgressBar from "../components/ScrollProgressBar";
 import Sidebar from "../components/sidebar";
 import { useClubSupabaseSync } from "../hooks/useClubSupabaseSync";
 import { pageTransition } from "../lib/motionVariants";
@@ -24,6 +25,7 @@ export default function MainLayouts() {
 
   return (
     <div className="flex min-h-screen bg-gray-50 text-gray-900 transition-colors dark:bg-[#091723] dark:text-slate-100">
+      <ScrollProgressBar />
       <Sidebar />
 
       <div className="flex min-w-0 flex-1 flex-col">

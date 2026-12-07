@@ -1,7 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import {
   ArrowRight,
   CalendarDays,
+  CheckCircle2,
+  ChevronDown,
   Code2,
   Cpu,
   History,
@@ -18,13 +20,16 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
-import { motion } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
+import ScrollProgressBar from "../components/ScrollProgressBar";
+import ScrollReveal from "../components/ScrollReveal";
 import {
   EASE_SMOOTH,
   fadeUpItem,
   staggerContainer,
+  VIEWPORT_CONFIG,
 } from "../lib/motionVariants";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import {
@@ -125,6 +130,50 @@ const portalFeatures = [
   },
 ];
 
+const clubPillars = [
+  {
+    label: "Live Sync",
+    value: "Realtime DB",
+    detail: "Supabase PostgreSQL + instant multi-tab updates",
+  },
+  {
+    label: "Access Model",
+    value: "Role-Gated",
+    detail: "Main Admin approves dashboard access & admins",
+  },
+  {
+    label: "Audit Trail",
+    value: "100% Logged",
+    detail: "Every login, edit, and deletion saved in History",
+  },
+  {
+    label: "Finance",
+    value: "Auto-Linked",
+    detail: "Donations & course fees sync to main ledger",
+  },
+];
+
+const workflowSteps = [
+  {
+    step: "01",
+    title: "Sign In with Email",
+    description:
+      "Members and leaders sign in with email and password; every login is immediately recorded in Supabase.",
+  },
+  {
+    step: "02",
+    title: "Main Admin Grants Access",
+    description:
+      "From the Admin Access console, the Main Admin reviews recent email logins, assigns Admin roles, and enables dashboard access.",
+  },
+  {
+    step: "03",
+    title: "Collaborate & Track History",
+    description:
+      "Manage members, events, attendance, and finances while every change appears live on the History page.",
+  },
+];
+
 export default function Landing() {
   const dispatch = useDispatch();
   const theme = useSelector(selectTheme);
@@ -132,6 +181,18 @@ export default function Landing() {
   const user = useSelector(selectAuthUser);
   const profile = useSelector(selectUserProfile);
   const hasAccess = useSelector(selectHasDashboardAccess);
+
+  const heroRef = useRef(null);
+  const { scrollYProgress: heroScroll } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+
+  const heroCardY = useTransform(heroScroll, [0, 1], [0, 42]);
+  const heroCardScale = useTransform(heroScroll, [0, 1], [1, 0.965]);
+  const heroGlowY = useTransform(heroScroll, [0, 1], [0, -50]);
+  const heroGlowOpacity = useTransform(heroScroll, [0, 0.85], [0.9, 0.15]);
+  const scrollHintOpacity = useTransform(heroScroll, [0, 0.25], [1, 0]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -154,9 +215,11 @@ export default function Landing() {
         : "Member";
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900 transition-colors dark:bg-[#091723] dark:text-slate-100">
+    <div className="min-h-screen overflow-x-clip bg-gray-50 text-gray-900 transition-colors dark:bg-[#091723] dark:text-slate-100">
+      <ScrollProgressBar />
+
       <motion.header
-        initial={{ opacity: 0, y: -12 }}
+        initial={{ opacity: 0, y: -14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: EASE_SMOOTH }}
         className="sticky top-0 z-20 border-b border-gray-200/80 bg-white/90 backdrop-blur-md dark:border-slate-800 dark:bg-[#091723]/90"
@@ -190,6 +253,12 @@ export default function Landing() {
               className="transition-colors hover:text-gray-900 dark:hover:text-white"
             >
               Programs
+            </a>
+            <a
+              href="#workflow"
+              className="transition-colors hover:text-gray-900 dark:hover:text-white"
+            >
+              Workflow
             </a>
             <a
               href="#portal"
@@ -258,12 +327,19 @@ export default function Landing() {
 
       <main>
         <section
+          ref={heroRef}
           id="about"
-          className="mx-auto max-w-6xl px-4 pt-12 pb-14 sm:px-6 sm:pt-16 sm:pb-20"
+          className="relative mx-auto max-w-6xl px-4 pt-12 pb-12 sm:px-6 sm:pt-18 sm:pb-16"
         >
-          <div className="grid items-center gap-10 lg:grid-cols-12">
+          <motion.div
+            style={{ y: heroGlowY, opacity: heroGlowOpacity }}
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-10 right-6 h-72 w-72 rounded-full bg-sky-400/15 blur-3xl dark:bg-sky-500/15"
+          />
+
+          <div className="relative grid items-center gap-10 lg:grid-cols-12">
             <motion.div
-              variants={staggerContainer(0.08, 0.05)}
+              variants={staggerContainer(0.08, 0.04)}
               initial="hidden"
               animate="visible"
               className="lg:col-span-7"
@@ -362,9 +438,10 @@ export default function Landing() {
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, y: 20, scale: 0.98 }}
+              style={{ y: heroCardY, scale: heroCardScale }}
+              initial={{ opacity: 0, y: 24, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.45, delay: 0.15, ease: EASE_SMOOTH }}
+              transition={{ duration: 0.5, delay: 0.14, ease: EASE_SMOOTH }}
               className="lg:col-span-5"
             >
               <div className="rounded-2xl border border-gray-200/80 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-[#0d1f30]">
@@ -385,7 +462,7 @@ export default function Landing() {
                 </div>
 
                 <motion.div
-                  variants={staggerContainer(0.06, 0.2)}
+                  variants={staggerContainer(0.06, 0.22)}
                   initial="hidden"
                   animate="visible"
                   className="mt-4 grid grid-cols-2 gap-3"
@@ -396,7 +473,7 @@ export default function Landing() {
                       <motion.div
                         key={feat.title}
                         variants={fadeUpItem}
-                        whileHover={{ y: -2 }}
+                        whileHover={{ y: -3 }}
                         transition={{ duration: 0.18 }}
                         className="rounded-xl bg-gray-50 p-3.5 transition-colors hover:bg-gray-100/80 dark:bg-[#091723] dark:hover:bg-slate-800/70"
                       >
@@ -414,20 +491,64 @@ export default function Landing() {
               </div>
             </motion.div>
           </div>
+
+          <motion.div
+            style={{ opacity: scrollHintOpacity }}
+            className="mt-10 hidden justify-center sm:flex"
+          >
+            <a
+              href="#programs"
+              className="inline-flex items-center gap-1.5 rounded-full border border-gray-200/80 bg-white px-3.5 py-1.5 text-[11px] font-medium text-gray-500 shadow-2xs transition-colors hover:text-gray-800 dark:border-slate-800 dark:bg-[#0d1f30] dark:text-slate-400 dark:hover:text-slate-200"
+            >
+              <span>Scroll to explore</span>
+              <motion.span
+                animate={{ y: [0, 3, 0] }}
+                transition={{
+                  repeat: Infinity,
+                  duration: 1.6,
+                  ease: "easeInOut",
+                }}
+              >
+                <ChevronDown className="h-3.5 w-3.5" />
+              </motion.span>
+            </a>
+          </motion.div>
+        </section>
+
+        <section className="border-y border-gray-200/80 bg-white/70 py-8 dark:border-slate-800 dark:bg-[#0b1b2b]/60">
+          <motion.div
+            variants={staggerContainer(0.08, 0.04)}
+            initial="hidden"
+            whileInView="visible"
+            viewport={VIEWPORT_CONFIG}
+            className="mx-auto grid max-w-6xl gap-4 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4"
+          >
+            {clubPillars.map((pillar) => (
+              <motion.div
+                key={pillar.label}
+                variants={fadeUpItem}
+                className="rounded-xl border border-gray-200/70 bg-white px-4 py-3.5 dark:border-slate-800 dark:bg-[#0d1f30]"
+              >
+                <p className="text-[11px] font-semibold tracking-wider text-sky-600 uppercase dark:text-sky-400">
+                  {pillar.label}
+                </p>
+                <p className="mt-1 text-base font-bold text-gray-900 dark:text-white">
+                  {pillar.value}
+                </p>
+                <p className="mt-0.5 text-xs text-gray-500 dark:text-slate-400">
+                  {pillar.detail}
+                </p>
+              </motion.div>
+            ))}
+          </motion.div>
         </section>
 
         <section
           id="programs"
-          className="border-t border-gray-200/80 bg-white py-14 dark:border-slate-800 dark:bg-[#0b1b2b]"
+          className="bg-white py-16 dark:bg-[#0b1b2b]"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.35, ease: EASE_SMOOTH }}
-              className="max-w-2xl"
-            >
+            <ScrollReveal className="max-w-2xl">
               <p className="text-xs font-semibold tracking-wider text-sky-600 uppercase dark:text-sky-400">
                 What We Focus On
               </p>
@@ -438,13 +559,13 @@ export default function Landing() {
                 Skill-building programs designed by students and mentors to
                 prepare CPI learners for real-world engineering.
               </p>
-            </motion.div>
+            </ScrollReveal>
 
             <motion.div
-              variants={staggerContainer(0.07, 0.05)}
+              variants={staggerContainer(0.09, 0.06)}
               initial="hidden"
               whileInView="visible"
-              viewport={{ once: true, amount: 0.2 }}
+              viewport={VIEWPORT_CONFIG}
               className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
             >
               {programs.map((item) => {
@@ -453,12 +574,12 @@ export default function Landing() {
                   <motion.div
                     key={item.title}
                     variants={fadeUpItem}
-                    whileHover={{ y: -3 }}
+                    whileHover={{ y: -4 }}
                     transition={{ duration: 0.2 }}
-                    className="rounded-xl border border-gray-200/80 bg-gray-50/70 p-5 transition-colors hover:border-gray-300 dark:border-slate-800 dark:bg-[#0d1f30] dark:hover:border-slate-700"
+                    className="group rounded-xl border border-gray-200/80 bg-gray-50/70 p-5 transition-colors hover:border-gray-300 dark:border-slate-800 dark:bg-[#0d1f30] dark:hover:border-slate-700"
                   >
                     <div
-                      className={`inline-flex h-10 w-10 items-center justify-center rounded-lg ${item.bg}`}
+                      className={`inline-flex h-10 w-10 items-center justify-center rounded-lg transition-transform duration-200 group-hover:scale-110 ${item.bg}`}
                     >
                       <Icon className={`h-5 w-5 ${item.color}`} />
                     </div>
@@ -475,15 +596,74 @@ export default function Landing() {
           </div>
         </section>
 
-        <section id="portal" className="py-14">
+        <section
+          id="workflow"
+          className="border-t border-gray-200/80 bg-gray-50 py-16 dark:border-slate-800 dark:bg-[#091723]"
+        >
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.35, ease: EASE_SMOOTH }}
-              className="max-w-2xl"
-            >
+            <ScrollReveal className="max-w-2xl">
+              <p className="text-xs font-semibold tracking-wider text-sky-600 uppercase dark:text-sky-400">
+                How It Works
+              </p>
+              <h2 className="mt-1 text-2xl font-bold text-gray-900 dark:text-white">
+                Clean Access &amp; Accountability Workflow
+              </h2>
+              <p className="mt-2 text-sm text-gray-600 dark:text-slate-300">
+                Structured onboarding from email sign-in to real-time dashboard
+                collaboration and audit logging.
+              </p>
+            </ScrollReveal>
+
+            <div className="relative mt-10">
+              <motion.div
+                initial={{ scaleX: 0 }}
+                whileInView={{ scaleX: 1 }}
+                viewport={VIEWPORT_CONFIG}
+                transition={{ duration: 0.7, ease: EASE_SMOOTH }}
+                aria-hidden="true"
+                className="absolute top-6 right-12 left-12 hidden h-0.5 origin-left bg-gradient-to-r from-sky-500/40 via-indigo-500/40 to-emerald-500/40 lg:block"
+              />
+
+              <motion.div
+                variants={staggerContainer(0.12, 0.08)}
+                initial="hidden"
+                whileInView="visible"
+                viewport={VIEWPORT_CONFIG}
+                className="relative grid gap-5 lg:grid-cols-3"
+              >
+                {workflowSteps.map((item) => (
+                  <motion.div
+                    key={item.step}
+                    variants={fadeUpItem}
+                    whileHover={{ y: -3 }}
+                    transition={{ duration: 0.2 }}
+                    className="rounded-xl border border-gray-200/80 bg-white p-5 dark:border-slate-800 dark:bg-[#0d1f30]"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#010737] text-xs font-bold text-white dark:bg-sky-500/20 dark:text-sky-300">
+                        {item.step}
+                      </span>
+                      <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                    </div>
+                    <h3 className="mt-4 text-sm font-semibold text-gray-900 dark:text-white">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-gray-600 dark:text-slate-400">
+                      {item.description}
+                    </p>
+                  </motion.div>
+                ))}
+              </motion.div>
+            </div>
+          </div>
+        </section>
+
+        <section
+          id="portal"
+          className="border-t border-gray-200/80 bg-white py-16 dark:border-slate-800 dark:bg-[#0b1b2b]"
+        >
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <ScrollReveal className="max-w-2xl">
               <p className="text-xs font-semibold tracking-wider text-sky-600 uppercase dark:text-sky-400">
                 Administration &amp; Transparency
               </p>
@@ -495,52 +675,44 @@ export default function Landing() {
                 Admin, collaborate across protected modules with every change
                 logged to the History page.
               </p>
-            </motion.div>
+            </ScrollReveal>
 
-            <motion.div
-              variants={staggerContainer(0.08, 0.05)}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.2 }}
-              className="mt-8 grid gap-4 sm:grid-cols-2"
-            >
-              {managementHighlights.map((item) => {
+            <div className="mt-8 grid gap-4 sm:grid-cols-2">
+              {managementHighlights.map((item, idx) => {
                 const Icon = item.icon;
                 return (
-                  <motion.div
+                  <ScrollReveal
                     key={item.title}
-                    variants={fadeUpItem}
-                    whileHover={{ y: -2 }}
-                    transition={{ duration: 0.2 }}
-                    className="flex gap-4 rounded-xl border border-gray-200/80 bg-white p-5 transition-colors hover:border-gray-300 dark:border-slate-800 dark:bg-[#0d1f30] dark:hover:border-slate-700"
+                    direction={idx % 2 === 0 ? "left" : "right"}
+                    delay={idx * 0.06}
                   >
-                    <Icon className="mt-0.5 h-5 w-5 shrink-0 text-sky-600 dark:text-sky-400" />
-                    <div>
-                      <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
-                        {item.title}
-                      </h3>
-                      <p className="mt-1 text-xs leading-relaxed text-gray-600 dark:text-slate-400">
-                        {item.description}
-                      </p>
-                    </div>
-                  </motion.div>
+                    <motion.div
+                      whileHover={{ y: -3 }}
+                      transition={{ duration: 0.2 }}
+                      className="flex h-full gap-4 rounded-xl border border-gray-200/80 bg-gray-50/70 p-5 transition-colors hover:border-gray-300 dark:border-slate-800 dark:bg-[#0d1f30] dark:hover:border-slate-700"
+                    >
+                      <Icon className="mt-0.5 h-5 w-5 shrink-0 text-sky-600 dark:text-sky-400" />
+                      <div>
+                        <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
+                          {item.title}
+                        </h3>
+                        <p className="mt-1 text-xs leading-relaxed text-gray-600 dark:text-slate-400">
+                          {item.description}
+                        </p>
+                      </div>
+                    </motion.div>
+                  </ScrollReveal>
                 );
               })}
-            </motion.div>
+            </div>
           </div>
         </section>
 
         <section
           id="contact"
-          className="border-t border-gray-200/80 bg-white py-12 dark:border-slate-800 dark:bg-[#0b1b2b]"
+          className="border-t border-gray-200/80 bg-gray-50 py-12 dark:border-slate-800 dark:bg-[#091723]"
         >
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.35, ease: EASE_SMOOTH }}
-            className="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6"
-          >
+          <ScrollReveal className="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6">
             <div>
               <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
                 Get in Touch with {settings.clubName}
@@ -576,11 +748,11 @@ export default function Landing() {
                 <span>Login with Email</span>
               </Link>
             )}
-          </motion.div>
+          </ScrollReveal>
         </section>
       </main>
 
-      <footer className="border-t border-gray-200/80 bg-gray-50 px-4 py-5 text-center text-xs text-gray-500 dark:border-slate-800 dark:bg-[#091723] dark:text-slate-400">
+      <footer className="border-t border-gray-200/80 bg-white px-4 py-5 text-center text-xs text-gray-500 dark:border-slate-800 dark:bg-[#091723] dark:text-slate-400">
         &copy; {new Date().getFullYear()} {settings.clubName} &middot;{" "}
         {settings.campus}
       </footer>

@@ -17,6 +17,7 @@ import {
 import { motion } from "motion/react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
+import ScrollReveal from "../components/ScrollReveal";
 import { fadeUpItem, staggerContainer } from "../lib/motionVariants";
 import {
   clearAdminError,
@@ -367,13 +368,14 @@ export default function AdminAccess() {
         </section>
       )}
 
-      <section className="rounded-xl border border-gray-200/80 bg-white p-5 dark:border-slate-800 dark:bg-[#0d1f30]">
-        <div className="mb-3 flex items-center gap-2">
-          <MailPlus className="h-4 w-4 text-sky-600 dark:text-sky-400" />
-          <h2 className="text-sm font-semibold text-gray-900 dark:text-slate-100">
-            Pre-Authorize Email Address
-          </h2>
-        </div>
+      <ScrollReveal>
+        <section className="rounded-xl border border-gray-200/80 bg-white p-5 dark:border-slate-800 dark:bg-[#0d1f30]">
+          <div className="mb-3 flex items-center gap-2">
+            <MailPlus className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+            <h2 className="text-sm font-semibold text-gray-900 dark:text-slate-100">
+              Pre-Authorize Email Address
+            </h2>
+          </div>
         <p className="mb-3 text-xs text-gray-500 dark:text-slate-400">
           Assign a role and dashboard access to an email before they register or
           sign in (or update an existing user directly).
@@ -476,14 +478,16 @@ export default function AdminAccess() {
             </div>
           </div>
         )}
-      </section>
+        </section>
+      </ScrollReveal>
 
-      <section className="rounded-xl border border-gray-200/80 bg-white p-5 dark:border-slate-800 dark:bg-[#0d1f30]">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-sm font-semibold text-gray-900 dark:text-slate-100">
-              Registered Email Accounts ({users.length})
-            </h2>
+      <ScrollReveal delay={0.04}>
+        <section className="rounded-xl border border-gray-200/80 bg-white p-5 dark:border-slate-800 dark:bg-[#0d1f30]">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-gray-900 dark:text-slate-100">
+                Registered Email Accounts ({users.length})
+              </h2>
             <p className="text-xs text-gray-500 dark:text-slate-400">
               {isPresident
                 ? "As Main Admin, you can see everyone who logged in with email, assign Admin roles, and grant or revoke Dashboard Access."
@@ -679,16 +683,18 @@ export default function AdminAccess() {
             );
           })}
         </div>
-      </section>
+        </section>
+      </ScrollReveal>
 
-      <section className="rounded-xl border border-gray-200/80 bg-white p-5 dark:border-slate-800 dark:bg-[#0d1f30]">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <LogIn className="h-4 w-4 text-sky-600 dark:text-sky-400" />
-            <h2 className="text-sm font-semibold text-gray-900 dark:text-slate-100">
-              Recent Email Logins
-            </h2>
-          </div>
+      <ScrollReveal delay={0.05}>
+        <section className="rounded-xl border border-gray-200/80 bg-white p-5 dark:border-slate-800 dark:bg-[#0d1f30]">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <LogIn className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+              <h2 className="text-sm font-semibold text-gray-900 dark:text-slate-100">
+                Recent Email Logins
+              </h2>
+            </div>
           <Link
             to="/history"
             className="text-xs font-medium text-sky-600 hover:underline dark:text-sky-400"
@@ -728,7 +734,8 @@ export default function AdminAccess() {
             ))}
           </div>
         )}
-      </section>
+        </section>
+      </ScrollReveal>
     </div>
   );
 }

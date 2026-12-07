@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import AnimatedModal from "../components/AnimatedModal";
+import ScrollReveal from "../components/ScrollReveal";
 import { exportToCsv } from "../lib/exportCsv";
 import {
   clearActivitiesError,
@@ -327,7 +328,8 @@ export default function Activities() {
         </div>
       )}
 
-      <section className="overflow-hidden rounded-xl border border-gray-200/80 bg-white dark:border-slate-800 dark:bg-[#0d1f30]">
+      <ScrollReveal>
+        <section className="overflow-hidden rounded-xl border border-gray-200/80 bg-white dark:border-slate-800 dark:bg-[#0d1f30]">
         <div className="md:hidden">
           {status === "loading" && items.length === 0 ? (
             <div className="px-4 py-10 text-center text-sm text-gray-500 dark:text-slate-400">
@@ -577,7 +579,8 @@ export default function Activities() {
             </div>
           </div>
         )}
-      </section>
+        </section>
+      </ScrollReveal>
 
       <AnimatedModal open={modalOpen} onClose={closeModal}>
             <div className="mb-4 flex items-center justify-between">
