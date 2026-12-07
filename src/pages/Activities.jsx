@@ -31,6 +31,7 @@ import {
   selectActivitiesSaving,
   selectActivitiesStatus,
 } from "../store/slices/activitiesSlice";
+import { selectIsAdminOrPresident } from "../store/slices/authSlice";
 
 const PAGE_STEP = 10;
 
@@ -75,6 +76,7 @@ export default function Activities() {
   const status = useSelector(selectActivitiesStatus);
   const saving = useSelector(selectActivitiesSaving);
   const error = useSelector(selectActivitiesError);
+  const canManage = useSelector(selectIsAdminOrPresident);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
@@ -122,6 +124,7 @@ export default function Activities() {
   const completedCount = items.filter((a) => a.status === "completed").length;
 
   const openAddModal = () => {
+    if (!canManage) return;
     setEditingId(null);
     setFormError("");
     dispatch(clearActivitiesError());
@@ -138,6 +141,7 @@ export default function Activities() {
   };
 
   const openEditModal = (item) => {
+    if (!canManage) return;
     setEditingId(item.id);
     setFormError("");
     dispatch(clearActivitiesError());
@@ -180,6 +184,7 @@ export default function Activities() {
 
   const handleDelete = async (e, id) => {
     e.stopPropagation();
+    if (!canManage) return;
     try {
       await dispatch(deleteActivity(id)).unwrap();
     } catch {
@@ -222,7 +227,7 @@ export default function Activities() {
               Activities
             </h1>
             <p className="text-xs text-gray-500 sm:text-sm dark:text-slate-400">
-              {items.length} record(s). Click a row to edit.
+              {items.length} record(s).{canManage ? " Click a row to edit." : ""}
             </p>
           </div>
         </div>
@@ -245,14 +250,16 @@ export default function Activities() {
 
       <section className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-1 flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={openAddModal}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-transparent bg-[#010737] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#020c54] dark:border-slate-700/70"
-          >
-            <Plus className="h-4 w-4" strokeWidth={2} />
-            <span>Add new</span>
-          </button>
+          {canManage && (
+            <button
+              type="button"
+              onClick={openAddModal}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-transparent bg-[#010737] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#020c54] dark:border-slate-700/70"
+            >
+              <Plus className="h-4 w-4" strokeWidth={2} />
+              <span>Add new</span>
+            </button>
+          )}
 
           <div className="relative w-full max-w-xs">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400 dark:text-slate-400" />
@@ -297,18 +304,20 @@ export default function Activities() {
           </select>
         </div>
 
-        <button
-          type="button"
-          disabled={filteredItems.length === 0}
-          onClick={handleExportCsv}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-[#0d1f30] dark:text-slate-200 dark:hover:bg-slate-800"
-        >
-          <Download
-            className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
-            strokeWidth={2}
-          />
-          <span>Export CSV</span>
-        </button>
+        {canManage && (
+          <button
+            type="button"
+            disabled={filteredItems.length === 0}
+            onClick={handleExportCsv}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-[#0d1f30] dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            <Download
+              className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
+              strokeWidth={2}
+            />
+            <span>Export CSV</span>
+          </button>
+        )}
       </section>
 
       {error && !modalOpen && (
@@ -349,8 +358,12 @@ export default function Activities() {
               {visibleItems.map((item, idx) => (
                 <article
                   key={item.id}
-                  onClick={() => openEditModal(item)}
-                  className="cursor-pointer rounded-xl border border-gray-200/80 bg-gray-50/60 p-4 transition-colors hover:border-gray-300 dark:border-slate-800 dark:bg-[#091723] dark:hover:border-slate-700"
+                  onClick={canManage ? () => openEditModal(item) : undefined}
+                  className={`rounded-xl border border-gray-200/80 bg-gray-50/60 p-4 transition-colors dark:border-slate-800 dark:bg-[#091723] ${
+                    canManage
+                      ? "cursor-pointer hover:border-gray-300 dark:hover:border-slate-700"
+                      : ""
+                  }`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
@@ -398,29 +411,31 @@ export default function Activities() {
                     </div>
                   </div>
 
-                  <div className="mt-3 flex items-center justify-end gap-4 border-t border-gray-200/70 pt-2.5 dark:border-slate-800">
-                    <button
-                      type="button"
-                      disabled={saving}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        openEditModal(item);
-                      }}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-indigo-400"
-                    >
-                      <Pencil className="h-3.5 w-3.5" strokeWidth={1.9} />
-                      <span>Edit</span>
-                    </button>
-                    <button
-                      type="button"
-                      disabled={saving}
-                      onClick={(e) => handleDelete(e, item.id)}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-rose-500 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-rose-400"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" strokeWidth={1.9} />
-                      <span>Delete</span>
-                    </button>
-                  </div>
+                  {canManage && (
+                    <div className="mt-3 flex items-center justify-end gap-4 border-t border-gray-200/70 pt-2.5 dark:border-slate-800">
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openEditModal(item);
+                        }}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-indigo-400"
+                      >
+                        <Pencil className="h-3.5 w-3.5" strokeWidth={1.9} />
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={(e) => handleDelete(e, item.id)}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-rose-500 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-rose-400"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" strokeWidth={1.9} />
+                        <span>Delete</span>
+                      </button>
+                    </div>
+                  )}
                 </article>
               ))}
             </div>
@@ -440,14 +455,16 @@ export default function Activities() {
                   Responsible Person
                 </th>
                 <th className="w-28 px-4 py-3.5">Status</th>
-                <th className="w-24 px-4 py-3.5 text-right">Action</th>
+                {canManage && (
+                  <th className="w-24 px-4 py-3.5 text-right">Action</th>
+                )}
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 dark:divide-slate-800/80">
               {status === "loading" && items.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={canManage ? 8 : 7}
                     className="px-5 py-10 text-center text-sm text-gray-500 dark:text-slate-400"
                   >
                     <span className="inline-flex items-center gap-2">
@@ -459,20 +476,24 @@ export default function Activities() {
               ) : visibleItems.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={canManage ? 8 : 7}
                     className="px-5 py-10 text-center text-sm text-gray-500 dark:text-slate-400"
                   >
                     {normalizedQuery || statusFilter !== "ALL"
                       ? "No matching activities found."
-                      : 'No records yet. Press "Add new".'}
+                      : canManage
+                        ? 'No records yet. Press "Add new".'
+                        : "No records yet."}
                   </td>
                 </tr>
               ) : (
                 visibleItems.map((item, idx) => (
                   <tr
                     key={item.id}
-                    onClick={() => openEditModal(item)}
-                    className="cursor-pointer transition-colors hover:bg-gray-50/70 dark:hover:bg-slate-800/30"
+                    onClick={canManage ? () => openEditModal(item) : undefined}
+                    className={`transition-colors hover:bg-gray-50/70 dark:hover:bg-slate-800/30 ${
+                      canManage ? "cursor-pointer" : ""
+                    }`}
                   >
                     <td className="px-4 py-3.5 text-xs font-medium text-gray-500 dark:text-slate-400">
                       {idx + 1}
@@ -508,33 +529,35 @@ export default function Activities() {
                         {item.status}
                       </span>
                     </td>
-                    <td className="px-4 py-3.5">
-                      <div className="flex items-center justify-end gap-3">
-                        <button
-                          type="button"
-                          disabled={saving}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            openEditModal(item);
-                          }}
-                          aria-label={`Edit ${item.title}`}
-                          title="Edit"
-                          className="text-indigo-600 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-indigo-400"
-                        >
-                          <Pencil className="h-4 w-4" strokeWidth={1.9} />
-                        </button>
-                        <button
-                          type="button"
-                          disabled={saving}
-                          onClick={(e) => handleDelete(e, item.id)}
-                          aria-label={`Delete ${item.title}`}
-                          title="Delete"
-                          className="text-rose-500 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-rose-400"
-                        >
-                          <Trash2 className="h-4 w-4" strokeWidth={1.9} />
-                        </button>
-                      </div>
-                    </td>
+                    {canManage && (
+                      <td className="px-4 py-3.5">
+                        <div className="flex items-center justify-end gap-3">
+                          <button
+                            type="button"
+                            disabled={saving}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openEditModal(item);
+                            }}
+                            aria-label={`Edit ${item.title}`}
+                            title="Edit"
+                            className="text-indigo-600 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-indigo-400"
+                          >
+                            <Pencil className="h-4 w-4" strokeWidth={1.9} />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={saving}
+                            onClick={(e) => handleDelete(e, item.id)}
+                            aria-label={`Delete ${item.title}`}
+                            title="Delete"
+                            className="text-rose-500 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-rose-400"
+                          >
+                            <Trash2 className="h-4 w-4" strokeWidth={1.9} />
+                          </button>
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))
               )}
@@ -582,7 +605,7 @@ export default function Activities() {
         </section>
       </ScrollReveal>
 
-      <AnimatedModal open={modalOpen} onClose={closeModal}>
+      <AnimatedModal open={canManage && modalOpen} onClose={closeModal}>
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-base font-semibold text-gray-900 dark:text-slate-100">
                 {editingId ? "Edit Activity" : "Add Activity"}

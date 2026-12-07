@@ -20,6 +20,7 @@ import { useDispatch, useSelector } from "react-redux";
 import AnimatedModal from "../components/AnimatedModal";
 import ScrollReveal from "../components/ScrollReveal";
 import { exportToCsv } from "../lib/exportCsv";
+import { selectIsAdminOrPresident } from "../store/slices/authSlice";
 import {
   clearCoursesError,
   createCourse,
@@ -53,6 +54,7 @@ export default function Courses() {
   const status = useSelector(selectCoursesStatus);
   const saving = useSelector(selectCoursesSaving);
   const error = useSelector(selectCoursesError);
+  const canManage = useSelector(selectIsAdminOrPresident);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [visibleCount, setVisibleCount] = useState(PAGE_STEP);
@@ -90,6 +92,7 @@ export default function Courses() {
     visibleCount > PAGE_STEP && filteredItems.length > PAGE_STEP;
 
   const openAddModal = () => {
+    if (!canManage) return;
     setEditingId(null);
     setFormError("");
     dispatch(clearCoursesError());
@@ -106,6 +109,7 @@ export default function Courses() {
   };
 
   const openEditModal = (course) => {
+    if (!canManage) return;
     setEditingId(course.id);
     setFormError("");
     dispatch(clearCoursesError());
@@ -147,6 +151,7 @@ export default function Courses() {
   };
 
   const handleDelete = async (id) => {
+    if (!canManage) return;
     try {
       await dispatch(deleteCourse(id)).unwrap();
     } catch {
@@ -178,49 +183,53 @@ export default function Courses() {
             <span>{items.length} Courses</span>
           </div>
 
-          <button
-            type="button"
-            disabled={filteredItems.length === 0}
-            onClick={() =>
-              exportToCsv(
-                "cpi-ict-courses",
-                [
-                  "Course Name",
-                  "Trainer",
-                  "Target Semester",
-                  "Start Date",
-                  "End Date",
-                  "Schedule",
-                  "Fee (BDT)",
-                ],
-                filteredItems.map((c) => [
-                  c.courseName,
-                  c.trainer,
-                  c.targetSemester,
-                  c.startDate || "",
-                  c.endDate || "",
-                  c.schedule,
-                  c.fee,
-                ])
-              )
-            }
-            className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-[#0d1f30] dark:text-slate-200 dark:hover:bg-slate-800"
-          >
-            <Download
-              className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
-              strokeWidth={2}
-            />
-            <span>Export CSV</span>
-          </button>
+          {canManage && (
+            <>
+              <button
+                type="button"
+                disabled={filteredItems.length === 0}
+                onClick={() =>
+                  exportToCsv(
+                    "cpi-ict-courses",
+                    [
+                      "Course Name",
+                      "Trainer",
+                      "Target Semester",
+                      "Start Date",
+                      "End Date",
+                      "Schedule",
+                      "Fee (BDT)",
+                    ],
+                    filteredItems.map((c) => [
+                      c.courseName,
+                      c.trainer,
+                      c.targetSemester,
+                      c.startDate || "",
+                      c.endDate || "",
+                      c.schedule,
+                      c.fee,
+                    ])
+                  )
+                }
+                className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-[#0d1f30] dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                <Download
+                  className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
+                  strokeWidth={2}
+                />
+                <span>Export CSV</span>
+              </button>
 
-          <button
-            type="button"
-            onClick={openAddModal}
-            className="inline-flex items-center gap-1.5 rounded-full border border-transparent bg-[#010737] px-4 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#020c54] dark:border-slate-700/70"
-          >
-            <Plus className="h-3.5 w-3.5" strokeWidth={2.2} />
-            <span>Add Course</span>
-          </button>
+              <button
+                type="button"
+                onClick={openAddModal}
+                className="inline-flex items-center gap-1.5 rounded-full border border-transparent bg-[#010737] px-4 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#020c54] dark:border-slate-700/70"
+              >
+                <Plus className="h-3.5 w-3.5" strokeWidth={2.2} />
+                <span>Add Course</span>
+              </button>
+            </>
+          )}
         </div>
       </div>
 
@@ -345,26 +354,28 @@ export default function Courses() {
                     )}
                   </div>
 
-                  <div className="mt-3 flex items-center justify-end gap-4 border-t border-gray-200/70 pt-2.5 dark:border-slate-800">
-                    <button
-                      type="button"
-                      disabled={saving}
-                      onClick={() => openEditModal(course)}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-indigo-400"
-                    >
-                      <Pencil className="h-3.5 w-3.5" strokeWidth={1.9} />
-                      <span>Edit</span>
-                    </button>
-                    <button
-                      type="button"
-                      disabled={saving}
-                      onClick={() => handleDelete(course.id)}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-rose-500 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-rose-400"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" strokeWidth={1.9} />
-                      <span>Delete</span>
-                    </button>
-                  </div>
+                  {canManage && (
+                    <div className="mt-3 flex items-center justify-end gap-4 border-t border-gray-200/70 pt-2.5 dark:border-slate-800">
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => openEditModal(course)}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-indigo-400"
+                      >
+                        <Pencil className="h-3.5 w-3.5" strokeWidth={1.9} />
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => handleDelete(course.id)}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-rose-500 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-rose-400"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" strokeWidth={1.9} />
+                        <span>Delete</span>
+                      </button>
+                    </div>
+                  )}
                 </article>
               ))}
             </div>
@@ -382,7 +393,9 @@ export default function Courses() {
                 <th className="min-w-[125px] px-4 py-3">Start Date</th>
                 <th className="min-w-[125px] px-4 py-3">End Date</th>
                 <th className="min-w-[165px] px-4 py-3">Schedule</th>
-                <th className="w-24 px-5 py-3 text-right">Action</th>
+                {canManage && (
+                  <th className="w-24 px-5 py-3 text-right">Action</th>
+                )}
               </tr>
             </thead>
 
@@ -390,7 +403,7 @@ export default function Courses() {
               {status === "loading" && items.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={canManage ? 8 : 7}
                     className="px-5 py-10 text-center text-sm text-gray-500 dark:text-slate-400"
                   >
                     <span className="inline-flex items-center gap-2">
@@ -402,12 +415,14 @@ export default function Courses() {
               ) : visibleItems.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={canManage ? 8 : 7}
                     className="px-5 py-10 text-center text-sm text-gray-500 dark:text-slate-400"
                   >
                     {normalizedQuery
                       ? "No matching courses found."
-                      : 'No courses yet. Click "Add Course" to create one.'}
+                      : canManage
+                        ? 'No courses yet. Click "Add Course" to create one.'
+                        : "No courses yet."}
                   </td>
                 </tr>
               ) : (
@@ -453,30 +468,32 @@ export default function Courses() {
                     <td className="px-4 py-3 text-gray-600 dark:text-slate-300">
                       {course.schedule || "-"}
                     </td>
-                    <td className="px-5 py-3">
-                      <div className="flex items-center justify-end gap-3">
-                        <button
-                          type="button"
-                          disabled={saving}
-                          onClick={() => openEditModal(course)}
-                          aria-label={`Edit ${course.courseName}`}
-                          title="Edit"
-                          className="text-indigo-600 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-indigo-400"
-                        >
-                          <Pencil className="h-4 w-4" strokeWidth={1.9} />
-                        </button>
-                        <button
-                          type="button"
-                          disabled={saving}
-                          onClick={() => handleDelete(course.id)}
-                          aria-label={`Delete ${course.courseName}`}
-                          title="Delete"
-                          className="text-rose-500 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-rose-400"
-                        >
-                          <Trash2 className="h-4 w-4" strokeWidth={1.9} />
-                        </button>
-                      </div>
-                    </td>
+                    {canManage && (
+                      <td className="px-5 py-3">
+                        <div className="flex items-center justify-end gap-3">
+                          <button
+                            type="button"
+                            disabled={saving}
+                            onClick={() => openEditModal(course)}
+                            aria-label={`Edit ${course.courseName}`}
+                            title="Edit"
+                            className="text-indigo-600 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-indigo-400"
+                          >
+                            <Pencil className="h-4 w-4" strokeWidth={1.9} />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={saving}
+                            onClick={() => handleDelete(course.id)}
+                            aria-label={`Delete ${course.courseName}`}
+                            title="Delete"
+                            className="text-rose-500 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-rose-400"
+                          >
+                            <Trash2 className="h-4 w-4" strokeWidth={1.9} />
+                          </button>
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))
               )}
@@ -524,7 +541,7 @@ export default function Courses() {
         </section>
       </ScrollReveal>
 
-      <AnimatedModal open={modalOpen} onClose={closeModal}>
+      <AnimatedModal open={canManage && modalOpen} onClose={closeModal}>
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-base font-semibold text-gray-900 dark:text-slate-100">
                 {editingId ? "Edit Course" : "Add Course"}

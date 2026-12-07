@@ -23,6 +23,7 @@ import AnimatedModal from "../components/AnimatedModal";
 import ScrollReveal from "../components/ScrollReveal";
 import { exportToCsv } from "../lib/exportCsv";
 import { selectActivities } from "../store/slices/activitiesSlice";
+import { selectIsAdminOrPresident } from "../store/slices/authSlice";
 import {
   clearAttendanceError,
   createAttendance,
@@ -85,6 +86,7 @@ export default function Attendance() {
   const status = useSelector(selectAttendanceStatus);
   const saving = useSelector(selectAttendanceSaving);
   const error = useSelector(selectAttendanceError);
+  const canManage = useSelector(selectIsAdminOrPresident);
 
   const courses = useSelector(selectCourses);
   const activities = useSelector(selectActivities);
@@ -141,6 +143,7 @@ export default function Attendance() {
   const absentOrLateCount = items.filter((i) => i.status !== "Present").length;
 
   const openAddModal = () => {
+    if (!canManage) return;
     setEditingId(null);
     setFormError("");
     dispatch(clearAttendanceError());
@@ -157,6 +160,7 @@ export default function Attendance() {
   };
 
   const openEditModal = (entry) => {
+    if (!canManage) return;
     setEditingId(entry.id);
     setFormError("");
     dispatch(clearAttendanceError());
@@ -212,6 +216,7 @@ export default function Attendance() {
   };
 
   const handleDelete = async (id) => {
+    if (!canManage) return;
     try {
       await dispatch(deleteAttendance(id)).unwrap();
     } catch {
@@ -256,49 +261,53 @@ export default function Attendance() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            disabled={filteredItems.length === 0}
-            onClick={() =>
-              exportToCsv(
-                "cpi-ict-attendance",
-                [
-                  "Session Date",
-                  "Course / Activity ID",
-                  "Topic",
-                  "Member ID",
-                  "Member Name",
-                  "Department",
-                  "Status",
-                ],
-                filteredItems.map((a) => [
-                  a.sessionDate || "",
-                  a.courseActivityId,
-                  a.topic,
-                  a.memberId,
-                  a.memberName,
-                  a.department,
-                  a.status,
-                ])
-              )
-            }
-            className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-[#0d1f30] dark:text-slate-200 dark:hover:bg-slate-800"
-          >
-            <Download
-              className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
-              strokeWidth={2}
-            />
-            <span>Export CSV</span>
-          </button>
+          {canManage && (
+            <>
+              <button
+                type="button"
+                disabled={filteredItems.length === 0}
+                onClick={() =>
+                  exportToCsv(
+                    "cpi-ict-attendance",
+                    [
+                      "Session Date",
+                      "Course / Activity ID",
+                      "Topic",
+                      "Member ID",
+                      "Member Name",
+                      "Department",
+                      "Status",
+                    ],
+                    filteredItems.map((a) => [
+                      a.sessionDate || "",
+                      a.courseActivityId,
+                      a.topic,
+                      a.memberId,
+                      a.memberName,
+                      a.department,
+                      a.status,
+                    ])
+                  )
+                }
+                className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-[#0d1f30] dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                <Download
+                  className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
+                  strokeWidth={2}
+                />
+                <span>Export CSV</span>
+              </button>
 
-          <button
-            type="button"
-            onClick={openAddModal}
-            className="inline-flex w-fit items-center gap-1.5 rounded-full border border-transparent bg-[#010737] px-4 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#020c54] dark:border-slate-700/70"
-          >
-            <Plus className="h-3.5 w-3.5" strokeWidth={2.2} />
-            <span>Mark Attendance</span>
-          </button>
+              <button
+                type="button"
+                onClick={openAddModal}
+                className="inline-flex w-fit items-center gap-1.5 rounded-full border border-transparent bg-[#010737] px-4 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#020c54] dark:border-slate-700/70"
+              >
+                <Plus className="h-3.5 w-3.5" strokeWidth={2.2} />
+                <span>Mark Attendance</span>
+              </button>
+            </>
+          )}
         </div>
       </div>
 
@@ -450,26 +459,28 @@ export default function Attendance() {
                     </div>
                   </div>
 
-                  <div className="mt-3 flex items-center justify-end gap-4 border-t border-gray-200/70 pt-2.5 dark:border-slate-800">
-                    <button
-                      type="button"
-                      disabled={saving}
-                      onClick={() => openEditModal(entry)}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-indigo-400"
-                    >
-                      <Pencil className="h-3.5 w-3.5" strokeWidth={1.9} />
-                      <span>Edit</span>
-                    </button>
-                    <button
-                      type="button"
-                      disabled={saving}
-                      onClick={() => handleDelete(entry.id)}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-rose-500 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-rose-400"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" strokeWidth={1.9} />
-                      <span>Delete</span>
-                    </button>
-                  </div>
+                  {canManage && (
+                    <div className="mt-3 flex items-center justify-end gap-4 border-t border-gray-200/70 pt-2.5 dark:border-slate-800">
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => openEditModal(entry)}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-indigo-400"
+                      >
+                        <Pencil className="h-3.5 w-3.5" strokeWidth={1.9} />
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => handleDelete(entry.id)}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-rose-500 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-rose-400"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" strokeWidth={1.9} />
+                        <span>Delete</span>
+                      </button>
+                    </div>
+                  )}
                 </article>
               ))}
             </div>
@@ -490,7 +501,9 @@ export default function Attendance() {
                 <th className="min-w-[165px] px-4 py-3">Member Name</th>
                 <th className="min-w-[130px] px-4 py-3">Department</th>
                 <th className="w-28 px-4 py-3">Status</th>
-                <th className="w-24 px-5 py-3 text-right">Action</th>
+                {canManage && (
+                  <th className="w-24 px-5 py-3 text-right">Action</th>
+                )}
               </tr>
             </thead>
 
@@ -498,7 +511,7 @@ export default function Attendance() {
               {status === "loading" && items.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={9}
+                    colSpan={canManage ? 9 : 8}
                     className="px-5 py-10 text-center text-sm text-gray-500 dark:text-slate-400"
                   >
                     <span className="inline-flex items-center gap-2">
@@ -510,12 +523,14 @@ export default function Attendance() {
               ) : visibleItems.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={9}
+                    colSpan={canManage ? 9 : 8}
                     className="px-5 py-10 text-center text-sm text-gray-500 dark:text-slate-400"
                   >
                     {normalizedQuery || statusFilter !== "ALL"
                       ? "No matching records found."
-                      : 'No attendance records yet. Click "Mark Attendance".'}
+                      : canManage
+                        ? 'No attendance records yet. Click "Mark Attendance".'
+                        : "No attendance records yet."}
                   </td>
                 </tr>
               ) : (
@@ -554,30 +569,32 @@ export default function Attendance() {
                         {entry.status}
                       </span>
                     </td>
-                    <td className="px-5 py-3">
-                      <div className="flex items-center justify-end gap-3">
-                        <button
-                          type="button"
-                          disabled={saving}
-                          onClick={() => openEditModal(entry)}
-                          aria-label={`Edit ${entry.memberName}`}
-                          title="Edit"
-                          className="text-indigo-600 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-indigo-400"
-                        >
-                          <Pencil className="h-4 w-4" strokeWidth={1.9} />
-                        </button>
-                        <button
-                          type="button"
-                          disabled={saving}
-                          onClick={() => handleDelete(entry.id)}
-                          aria-label={`Delete ${entry.memberName}`}
-                          title="Delete"
-                          className="text-rose-500 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-rose-400"
-                        >
-                          <Trash2 className="h-4 w-4" strokeWidth={1.9} />
-                        </button>
-                      </div>
-                    </td>
+                    {canManage && (
+                      <td className="px-5 py-3">
+                        <div className="flex items-center justify-end gap-3">
+                          <button
+                            type="button"
+                            disabled={saving}
+                            onClick={() => openEditModal(entry)}
+                            aria-label={`Edit ${entry.memberName}`}
+                            title="Edit"
+                            className="text-indigo-600 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-indigo-400"
+                          >
+                            <Pencil className="h-4 w-4" strokeWidth={1.9} />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={saving}
+                            onClick={() => handleDelete(entry.id)}
+                            aria-label={`Delete ${entry.memberName}`}
+                            title="Delete"
+                            className="text-rose-500 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-rose-400"
+                          >
+                            <Trash2 className="h-4 w-4" strokeWidth={1.9} />
+                          </button>
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))
               )}
@@ -625,7 +642,7 @@ export default function Attendance() {
         </section>
       </ScrollReveal>
 
-      <AnimatedModal open={modalOpen} onClose={closeModal}>
+      <AnimatedModal open={canManage && modalOpen} onClose={closeModal}>
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-base font-semibold text-gray-900 dark:text-slate-100">
                 {editingId ? "Edit Attendance" : "Mark Attendance"}

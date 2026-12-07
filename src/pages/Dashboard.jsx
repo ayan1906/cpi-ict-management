@@ -384,38 +384,40 @@ export default function Dashboard() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() =>
-              exportToCsv(
-                "cpi-ict-dashboard-summary",
-                ["Metric", "Value"],
-                [
-                  ["Committee Members", metrics.committeeCount],
-                  ["Registered Members", metrics.registeredMembersCount],
-                  ["Total Activities", metrics.totalActivities],
-                  ["Completed Activities", metrics.completedActivities],
-                  ["Open Tasks", metrics.openTasks],
-                  ["Total Income (BDT)", metrics.totalIncome],
-                  ["Total Expense (BDT)", metrics.totalExpense],
-                  ["Current Balance (BDT)", metrics.currentBalance],
-                  ["Created on Today", metrics.createdToday],
-                  ["Donation Income (BDT)", metrics.incomeSources.donation],
-                  ["Club Fee Income (BDT)", metrics.incomeSources.clubFee],
-                  ["Other Income (BDT)", metrics.incomeSources.otherIncome],
-                  ["Overdue Tasks", metrics.overdueTasksCount],
-                  ["Activities in Next 7 Days", metrics.upcomingActivitiesCount],
-                ]
-              )
-            }
-            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200/80 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-slate-800 dark:bg-[#0d1f30] dark:text-slate-200 dark:hover:bg-slate-800"
-          >
-            <Download
-              className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
-              strokeWidth={2}
-            />
-            <span>Export CSV</span>
-          </button>
+          {isAdminOrPresident && (
+            <button
+              type="button"
+              onClick={() =>
+                exportToCsv(
+                  "cpi-ict-dashboard-summary",
+                  ["Metric", "Value"],
+                  [
+                    ["Committee Members", metrics.committeeCount],
+                    ["Registered Members", metrics.registeredMembersCount],
+                    ["Total Activities", metrics.totalActivities],
+                    ["Completed Activities", metrics.completedActivities],
+                    ["Open Tasks", metrics.openTasks],
+                    ["Total Income (BDT)", metrics.totalIncome],
+                    ["Total Expense (BDT)", metrics.totalExpense],
+                    ["Current Balance (BDT)", metrics.currentBalance],
+                    ["Created on Today", metrics.createdToday],
+                    ["Donation Income (BDT)", metrics.incomeSources.donation],
+                    ["Club Fee Income (BDT)", metrics.incomeSources.clubFee],
+                    ["Other Income (BDT)", metrics.incomeSources.otherIncome],
+                    ["Overdue Tasks", metrics.overdueTasksCount],
+                    ["Activities in Next 7 Days", metrics.upcomingActivitiesCount],
+                  ]
+                )
+              }
+              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200/80 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-slate-800 dark:bg-[#0d1f30] dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              <Download
+                className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
+                strokeWidth={2}
+              />
+              <span>Export CSV</span>
+            </button>
+          )}
 
           <div className="inline-flex w-fit items-center gap-2 rounded-lg border border-gray-200/80 bg-white px-3 py-1.5 text-xs text-gray-600 dark:border-slate-800 dark:bg-[#0d1f30] dark:text-slate-300">
             <Calendar className="h-3.5 w-3.5 text-gray-500 dark:text-slate-400" />
@@ -542,12 +544,8 @@ export default function Dashboard() {
         ))}
       </motion.section>
 
-      <section
-        className={`grid grid-cols-1 gap-3.5 ${
-          isAdminOrPresident ? "lg:grid-cols-2" : ""
-        }`}
-      >
-        {isAdminOrPresident && (
+      {isAdminOrPresident && (
+        <section className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
           <ScrollReveal direction="left">
             <div className="h-full rounded-xl border border-gray-200/80 bg-white p-4 dark:border-slate-800 dark:bg-[#0d1f30]">
             <div className="mb-3 flex items-center justify-between gap-2">
@@ -689,9 +687,8 @@ export default function Dashboard() {
             )}
           </div>
           </ScrollReveal>
-        )}
 
-        <ScrollReveal direction={isAdminOrPresident ? "right" : "up"} delay={0.05}>
+        <ScrollReveal direction="right" delay={0.05}>
           <div className="h-full rounded-xl border border-gray-200/80 bg-white p-4 dark:border-slate-800 dark:bg-[#0d1f30]">
           <div className="mb-3 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -742,7 +739,8 @@ export default function Dashboard() {
           )}
         </div>
         </ScrollReveal>
-      </section>
+        </section>
+      )}
     </div>
   );
 }

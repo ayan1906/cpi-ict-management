@@ -40,9 +40,9 @@ export function useClubSupabaseSync() {
     dispatch(fetchAttendance());
     dispatch(fetchFinance());
     dispatch(fetchSettings());
-    dispatch(fetchHistory());
 
     if (isAdminOrPresident) {
+      dispatch(fetchHistory());
       dispatch(fetchAdminUsers());
     }
 
@@ -59,11 +59,11 @@ export function useClubSupabaseSync() {
       ["finance_incomes", () => dispatch(fetchFinance())],
       ["finance_expenses", () => dispatch(fetchFinance())],
       ["club_settings", () => dispatch(fetchSettings())],
-      ["audit_logs", () => dispatch(fetchHistory())],
     ];
 
     if (isAdminOrPresident) {
       tableHandlers.push(
+        ["audit_logs", () => dispatch(fetchHistory())],
         ["user_profiles", () => dispatch(fetchAdminUsers())],
         ["access_invites", () => dispatch(fetchAdminUsers())]
       );

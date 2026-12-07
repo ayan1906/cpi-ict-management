@@ -39,10 +39,12 @@ const router = createBrowserRouter([
           { path: "/courses", element: <Courses /> },
           { path: "/course-fees", element: <CourseFees /> },
           { path: "/attendance", element: <Attendance /> },
-          { path: "/history", element: <History /> },
           {
             element: <ProtectedRoute requireAdmin />,
-            children: [{ path: "/admin-access", element: <AdminAccess /> }],
+            children: [
+              { path: "/history", element: <History /> },
+              { path: "/admin-access", element: <AdminAccess /> },
+            ],
           },
           { path: "/settings", element: <Settings /> },
         ],

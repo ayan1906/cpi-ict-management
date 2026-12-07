@@ -58,6 +58,7 @@ export const navItems = [
     label: "History",
     path: "/history",
     keywords: ["audit", "log", "changes", "activity", "edits"],
+    adminOnly: true,
   },
   {
     label: "Admin Access",

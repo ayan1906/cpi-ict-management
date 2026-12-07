@@ -48,12 +48,13 @@ import { selectTheme, setTheme } from "../store/slices/uiSlice";
 const inputClass =
   "w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-black placeholder-gray-400 outline-none transition-colors focus:border-[#010737] focus:bg-gray-50 dark:border-slate-700 dark:bg-[#091723] dark:text-white dark:placeholder-slate-400 dark:focus:border-indigo-400 dark:focus:bg-[#091723]";
 
-function ClubProfileForm({ initialSettings, saving, onSave }) {
+function ClubProfileForm({ initialSettings, saving, canEdit, onSave }) {
   const [form, setForm] = useState(initialSettings);
   const [savedNotice, setSavedNotice] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!canEdit) return;
     setSavedNotice(false);
     const ok = await onSave(form);
     if (ok) {
@@ -71,13 +72,14 @@ function ClubProfileForm({ initialSettings, saving, onSave }) {
           <input
             type="text"
             required
+            disabled={!canEdit}
             value={form.clubName}
             onChange={(e) => {
               setSavedNotice(false);
               setForm((prev) => ({ ...prev, clubName: e.target.value }));
             }}
             placeholder="CPI ICT Club"
-            className={inputClass}
+            className={`${inputClass} disabled:cursor-not-allowed disabled:opacity-70`}
           />
         </div>
 
@@ -87,13 +89,14 @@ function ClubProfileForm({ initialSettings, saving, onSave }) {
           </label>
           <input
             type="text"
+            disabled={!canEdit}
             value={form.tagline}
             onChange={(e) => {
               setSavedNotice(false);
               setForm((prev) => ({ ...prev, tagline: e.target.value }));
             }}
             placeholder="Club Management"
-            className={inputClass}
+            className={`${inputClass} disabled:cursor-not-allowed disabled:opacity-70`}
           />
         </div>
       </div>
@@ -105,13 +108,14 @@ function ClubProfileForm({ initialSettings, saving, onSave }) {
           </label>
           <input
             type="text"
+            disabled={!canEdit}
             value={form.session}
             onChange={(e) => {
               setSavedNotice(false);
               setForm((prev) => ({ ...prev, session: e.target.value }));
             }}
             placeholder="e.g. 2025-2026"
-            className={inputClass}
+            className={`${inputClass} disabled:cursor-not-allowed disabled:opacity-70`}
           />
         </div>
 
@@ -121,13 +125,14 @@ function ClubProfileForm({ initialSettings, saving, onSave }) {
           </label>
           <input
             type="email"
+            disabled={!canEdit}
             value={form.email}
             onChange={(e) => {
               setSavedNotice(false);
               setForm((prev) => ({ ...prev, email: e.target.value }));
             }}
             placeholder="club@example.com"
-            className={inputClass}
+            className={`${inputClass} disabled:cursor-not-allowed disabled:opacity-70`}
           />
         </div>
       </div>
@@ -138,39 +143,46 @@ function ClubProfileForm({ initialSettings, saving, onSave }) {
         </label>
         <input
           type="text"
+          disabled={!canEdit}
           value={form.campus}
           onChange={(e) => {
             setSavedNotice(false);
             setForm((prev) => ({ ...prev, campus: e.target.value }));
           }}
           placeholder="Chattogram Polytechnic Institute"
-          className={inputClass}
+          className={`${inputClass} disabled:cursor-not-allowed disabled:opacity-70`}
         />
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        {savedNotice ? (
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-            <CheckCircle2 className="h-4 w-4" />
-            <span>Settings saved to Supabase.</span>
-          </span>
-        ) : (
-          <span />
-        )}
-
-        <button
-          type="submit"
-          disabled={saving || !isSupabaseConfigured}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-transparent bg-[#010737] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#020c54] disabled:opacity-50 dark:border-slate-700/70"
-        >
-          {saving ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+      {canEdit ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          {savedNotice ? (
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+              <CheckCircle2 className="h-4 w-4" />
+              <span>Settings saved to Supabase.</span>
+            </span>
           ) : (
-            <Save className="h-3.5 w-3.5" />
+            <span />
           )}
-          <span>Save Settings</span>
-        </button>
-      </div>
+
+          <button
+            type="submit"
+            disabled={saving || !isSupabaseConfigured}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-transparent bg-[#010737] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#020c54] disabled:opacity-50 dark:border-slate-700/70"
+          >
+            {saving ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Save className="h-3.5 w-3.5" />
+            )}
+            <span>Save Settings</span>
+          </button>
+        </div>
+      ) : (
+        <p className="pt-1 text-xs text-gray-500 dark:text-slate-400">
+          View only. Only Admins and the Main Admin can edit Club Profile.
+        </p>
+      )}
     </form>
   );
 }
@@ -319,6 +331,7 @@ export default function Settings() {
   const [syncFeedback, setSyncFeedback] = useState("");
 
   const handleSaveSettings = async (values) => {
+    if (!isAdminOrPresident) return false;
     try {
       await dispatch(saveSettingsInDb(values)).unwrap();
       return true;
@@ -344,10 +357,9 @@ export default function Settings() {
         dispatch(fetchAttendance()),
         dispatch(fetchFinance()),
         dispatch(fetchSettings()),
-        dispatch(fetchHistory()),
       ];
       if (isAdminOrPresident) {
-        requests.push(dispatch(fetchAdminUsers()));
+        requests.push(dispatch(fetchHistory()), dispatch(fetchAdminUsers()));
       }
       await Promise.all(requests);
       setSyncFeedback("All tables synced from Supabase.");
@@ -393,17 +405,19 @@ export default function Settings() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleExportSummaryCsv}
-          className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-slate-700 dark:bg-[#0d1f30] dark:text-slate-200 dark:hover:bg-slate-800"
-        >
-          <Download
-            className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
-            strokeWidth={2}
-          />
-          <span>Export CSV</span>
-        </button>
+        {isAdminOrPresident && (
+          <button
+            type="button"
+            onClick={handleExportSummaryCsv}
+            className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-slate-700 dark:bg-[#0d1f30] dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            <Download
+              className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
+              strokeWidth={2}
+            />
+            <span>Export CSV</span>
+          </button>
+        )}
       </div>
 
       {error && (
@@ -438,6 +452,7 @@ export default function Settings() {
             key={JSON.stringify(settings)}
             initialSettings={settings}
             saving={saving}
+            canEdit={isAdminOrPresident}
             onSave={handleSaveSettings}
           />
         </section>

@@ -24,6 +24,7 @@ import AnimatedModal from "../components/AnimatedModal";
 import ScrollReveal from "../components/ScrollReveal";
 import { exportToCsv } from "../lib/exportCsv";
 import { selectFinanceLedger } from "../store/selectors/dashboardSelectors";
+import { selectIsAdminOrPresident } from "../store/slices/authSlice";
 import {
   deleteCourseFee,
   editCourseFee,
@@ -117,6 +118,7 @@ export default function Finance() {
   const donationsSaving = useSelector(selectDonationsSaving);
   const courseFeesSaving = useSelector(selectCourseFeesSaving);
   const financeError = useSelector(selectFinanceError);
+  const canManage = useSelector(selectIsAdminOrPresident);
   const donationsError = useSelector(selectDonationsError);
   const courseFeesError = useSelector(selectCourseFeesError);
 
@@ -170,6 +172,7 @@ export default function Finance() {
     visibleCount > PAGE_STEP && filteredEntries.length > PAGE_STEP;
 
   const openAddModal = () => {
+    if (!canManage) return;
     setEditingEntry(null);
     setFormError("");
     dispatch(clearFinanceError());
@@ -186,6 +189,7 @@ export default function Finance() {
   };
 
   const openEditModal = (entry) => {
+    if (!canManage) return;
     setEditingEntry(entry);
     setFormError("");
     dispatch(clearFinanceError());
@@ -340,6 +344,7 @@ export default function Finance() {
   };
 
   const handleDelete = async (entry) => {
+    if (!canManage) return;
     try {
       if (entry.isLinkedDonation) {
         await dispatch(deleteDonorInDb(entry.id)).unwrap();
@@ -403,47 +408,51 @@ export default function Finance() {
             <span>{entries.length} Transactions</span>
           </div>
 
-          <button
-            type="button"
-            disabled={filteredEntries.length === 0}
-            onClick={() =>
-              exportToCsv(
-                "cpi-ict-finance",
-                [
-                  "Date",
-                  "Type",
-                  "Category",
-                  "Description",
-                  "Amount (BDT)",
-                  "Paid To / Received From",
-                ],
-                filteredEntries.map((entry) => [
-                  entry.date || "",
-                  entry.type,
-                  entry.category,
-                  entry.description,
-                  entry.amount,
-                  entry.party,
-                ])
-              )
-            }
-            className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-[#0d1f30] dark:text-slate-200 dark:hover:bg-slate-800"
-          >
-            <Download
-              className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
-              strokeWidth={2}
-            />
-            <span>Export CSV</span>
-          </button>
+          {canManage && (
+            <>
+              <button
+                type="button"
+                disabled={filteredEntries.length === 0}
+                onClick={() =>
+                  exportToCsv(
+                    "cpi-ict-finance",
+                    [
+                      "Date",
+                      "Type",
+                      "Category",
+                      "Description",
+                      "Amount (BDT)",
+                      "Paid To / Received From",
+                    ],
+                    filteredEntries.map((entry) => [
+                      entry.date || "",
+                      entry.type,
+                      entry.category,
+                      entry.description,
+                      entry.amount,
+                      entry.party,
+                    ])
+                  )
+                }
+                className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-[#0d1f30] dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                <Download
+                  className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
+                  strokeWidth={2}
+                />
+                <span>Export CSV</span>
+              </button>
 
-          <button
-            type="button"
-            onClick={openAddModal}
-            className="inline-flex items-center gap-1.5 rounded-full border border-transparent bg-[#010737] px-4 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#020c54] dark:border-slate-700/70"
-          >
-            <Plus className="h-3.5 w-3.5" strokeWidth={2.2} />
-            <span>Add Entry</span>
-          </button>
+              <button
+                type="button"
+                onClick={openAddModal}
+                className="inline-flex items-center gap-1.5 rounded-full border border-transparent bg-[#010737] px-4 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#020c54] dark:border-slate-700/70"
+              >
+                <Plus className="h-3.5 w-3.5" strokeWidth={2.2} />
+                <span>Add Entry</span>
+              </button>
+            </>
+          )}
         </div>
       </div>
 
@@ -618,26 +627,28 @@ export default function Finance() {
                       </div>
                     </div>
 
-                    <div className="mt-3 flex items-center justify-end gap-4 border-t border-gray-200/70 pt-2.5 dark:border-slate-800">
-                      <button
-                        type="button"
-                        disabled={saving}
-                        onClick={() => openEditModal(entry)}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-indigo-400"
-                      >
-                        <Pencil className="h-3.5 w-3.5" strokeWidth={1.9} />
-                        <span>Edit</span>
-                      </button>
-                      <button
-                        type="button"
-                        disabled={saving}
-                        onClick={() => handleDelete(entry)}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-rose-500 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-rose-400"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" strokeWidth={1.9} />
-                        <span>Delete</span>
-                      </button>
-                    </div>
+                    {canManage && (
+                      <div className="mt-3 flex items-center justify-end gap-4 border-t border-gray-200/70 pt-2.5 dark:border-slate-800">
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => openEditModal(entry)}
+                          className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-indigo-400"
+                        >
+                          <Pencil className="h-3.5 w-3.5" strokeWidth={1.9} />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => handleDelete(entry)}
+                          className="inline-flex items-center gap-1 text-xs font-medium text-rose-500 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-rose-400"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" strokeWidth={1.9} />
+                          <span>Delete</span>
+                        </button>
+                      </div>
+                    )}
                   </article>
                 );
               })}
@@ -660,7 +671,9 @@ export default function Finance() {
                 <th className="min-w-[175px] px-4 py-3">
                   Paid To / Received From
                 </th>
-                <th className="w-24 px-5 py-3 text-right">Action</th>
+                {canManage && (
+                  <th className="w-24 px-5 py-3 text-right">Action</th>
+                )}
               </tr>
             </thead>
 
@@ -668,7 +681,7 @@ export default function Finance() {
               {isLoading ? (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={canManage ? 8 : 7}
                     className="px-5 py-10 text-center text-sm text-gray-500 dark:text-slate-400"
                   >
                     <span className="inline-flex items-center gap-2">
@@ -680,12 +693,14 @@ export default function Finance() {
               ) : visibleEntries.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={canManage ? 8 : 7}
                     className="px-5 py-10 text-center text-sm text-gray-500 dark:text-slate-400"
                   >
                     {normalizedQuery || typeFilter !== "ALL"
                       ? "No matching transactions found."
-                      : 'No transactions yet. Click "Add Entry" or add a donor in Monthly Donators.'}
+                      : canManage
+                        ? 'No transactions yet. Click "Add Entry" or add a donor in Monthly Donators.'
+                        : "No transactions recorded yet."}
                   </td>
                 </tr>
               ) : (
@@ -750,38 +765,40 @@ export default function Finance() {
                       <td className="px-4 py-3 font-medium text-gray-900 dark:text-slate-100">
                         {entry.party}
                       </td>
-                      <td className="px-5 py-3">
-                        <div className="flex items-center justify-end gap-3">
-                          <button
-                            type="button"
-                            disabled={saving}
-                            onClick={() => openEditModal(entry)}
-                            aria-label={`Edit ${entry.category}`}
-                            title={
-                              entry.isLinkedDonation
-                                ? "Edit linked donation"
-                                : "Edit"
-                            }
-                            className="text-indigo-600 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-indigo-400"
-                          >
-                            <Pencil className="h-4 w-4" strokeWidth={1.9} />
-                          </button>
-                          <button
-                            type="button"
-                            disabled={saving}
-                            onClick={() => handleDelete(entry)}
-                            aria-label={`Delete ${entry.category}`}
-                            title={
-                              entry.isLinkedDonation
-                                ? "Remove from Finance & Monthly Donators"
-                                : "Delete"
-                            }
-                            className="text-rose-500 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-rose-400"
-                          >
-                            <Trash2 className="h-4 w-4" strokeWidth={1.9} />
-                          </button>
-                        </div>
-                      </td>
+                      {canManage && (
+                        <td className="px-5 py-3">
+                          <div className="flex items-center justify-end gap-3">
+                            <button
+                              type="button"
+                              disabled={saving}
+                              onClick={() => openEditModal(entry)}
+                              aria-label={`Edit ${entry.category}`}
+                              title={
+                                entry.isLinkedDonation
+                                  ? "Edit linked donation"
+                                  : "Edit"
+                              }
+                              className="text-indigo-600 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-indigo-400"
+                            >
+                              <Pencil className="h-4 w-4" strokeWidth={1.9} />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={saving}
+                              onClick={() => handleDelete(entry)}
+                              aria-label={`Delete ${entry.category}`}
+                              title={
+                                entry.isLinkedDonation
+                                  ? "Remove from Finance & Monthly Donators"
+                                  : "Delete"
+                              }
+                              className="text-rose-500 transition-opacity hover:opacity-75 disabled:opacity-40 dark:text-rose-400"
+                            >
+                              <Trash2 className="h-4 w-4" strokeWidth={1.9} />
+                            </button>
+                          </div>
+                        </td>
+                      )}
                     </tr>
                   );
                 })
@@ -831,7 +848,7 @@ export default function Finance() {
         </section>
       </ScrollReveal>
 
-      <AnimatedModal open={modalOpen} onClose={closeModal}>
+      <AnimatedModal open={canManage && modalOpen} onClose={closeModal}>
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-base font-semibold text-gray-900 dark:text-slate-100">
                 {editingEntry?.isLinkedDonation
