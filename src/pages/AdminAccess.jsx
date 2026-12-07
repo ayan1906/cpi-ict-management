@@ -14,8 +14,10 @@ import {
   UserCheck,
   Users,
 } from "lucide-react";
+import { motion } from "motion/react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
+import { fadeUpItem, staggerContainer } from "../lib/motionVariants";
 import {
   clearAdminError,
   createAccessInviteInDb,
@@ -53,7 +55,12 @@ const formatDate = (iso) => {
 function StatCard({ icon, iconColor, label, value }) {
   const Icon = icon;
   return (
-    <div className="flex items-center gap-3.5 rounded-xl border border-gray-200/80 bg-white px-4 py-3.5 dark:border-slate-800 dark:bg-[#0d1f30]">
+    <motion.div
+      variants={fadeUpItem}
+      whileHover={{ y: -2 }}
+      transition={{ duration: 0.16 }}
+      className="flex items-center gap-3.5 rounded-xl border border-gray-200/80 bg-white px-4 py-3.5 dark:border-slate-800 dark:bg-[#0d1f30]"
+    >
       <Icon className={`h-6 w-6 shrink-0 ${iconColor}`} strokeWidth={1.9} />
       <div className="min-w-0">
         <p className="truncate text-xs text-gray-500 dark:text-slate-400">
@@ -63,7 +70,7 @@ function StatCard({ icon, iconColor, label, value }) {
           {value}
         </p>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -292,7 +299,12 @@ export default function AdminAccess() {
         </div>
       )}
 
-      <section className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+      <motion.section
+        variants={staggerContainer(0.05, 0.02)}
+        initial="hidden"
+        animate="visible"
+        className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4"
+      >
         <StatCard
           icon={Users}
           iconColor="text-sky-600 dark:text-sky-400"
@@ -317,7 +329,7 @@ export default function AdminAccess() {
           label="Pending Approval"
           value={stats.pending}
         />
-      </section>
+      </motion.section>
 
       {pendingUsers.length > 0 && (
         <section className="rounded-xl border border-amber-300/70 bg-amber-50/70 p-4 dark:border-amber-500/30 dark:bg-amber-500/10">

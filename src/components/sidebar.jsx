@@ -1,4 +1,5 @@
 import { ExternalLink, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, NavLink } from "react-router-dom";
 import { navItems } from "../constants/navItems";
@@ -20,13 +21,19 @@ export default function Sidebar() {
 
   return (
     <>
-      {isOpen && (
-        <div
-          className="fixed inset-0 z-20 bg-black/40 md:hidden"
-          onClick={handleClose}
-          aria-hidden="true"
-        />
-      )}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-20 bg-black/40 backdrop-blur-[1px] md:hidden"
+            onClick={handleClose}
+            aria-hidden="true"
+          />
+        )}
+      </AnimatePresence>
 
       <aside
         className={`fixed inset-y-0 left-0 z-30 flex w-64 shrink-0 flex-col border-r border-gray-200 bg-white transition-all duration-200 md:static md:translate-x-0 dark:border-slate-800 dark:bg-[#091723] ${
@@ -67,7 +74,11 @@ export default function Sidebar() {
         <nav className="flex-1 overflow-y-auto p-3">
           <ul className="space-y-1">
             {visibleNavItems.map(({ label, path }) => (
-              <li key={path}>
+              <motion.li
+                key={path}
+                whileHover={{ x: 2 }}
+                transition={{ duration: 0.14 }}
+              >
                 <NavLink
                   to={path}
                   end={path === "/dashboard"}
@@ -82,7 +93,7 @@ export default function Sidebar() {
                 >
                   {label}
                 </NavLink>
-              </li>
+              </motion.li>
             ))}
           </ul>
         </nav>

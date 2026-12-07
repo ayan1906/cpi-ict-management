@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Home, LogOut, Menu, Moon, Search, Sun, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { navItems } from "../constants/navItems";
+import { EASE_SMOOTH } from "../lib/motionVariants";
 import {
   selectAuthUser,
   selectIsAdminOrPresident,
@@ -132,32 +134,40 @@ export default function Navbar() {
             </button>
           )}
 
-          {dropdownOpen && normalizedQuery && (
-            <div className="absolute right-0 left-0 mt-1.5 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg dark:border-slate-700 dark:bg-[#091723]">
-              {filteredItems.length > 0 ? (
-                <ul className="max-h-64 overflow-y-auto py-1">
-                  {filteredItems.map((item) => (
-                    <li key={item.path}>
-                      <button
-                        type="button"
-                        onClick={() => handleSelectPage(item.path)}
-                        className="flex w-full items-center justify-between px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 dark:text-slate-200 dark:hover:bg-slate-800"
-                      >
-                        <span className="font-medium">{item.label}</span>
-                        <span className="text-xs text-gray-400 dark:text-slate-400">
-                          {item.path}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="px-3 py-2.5 text-sm text-gray-500 dark:text-slate-400">
-                  No matching pages found.
-                </p>
-              )}
-            </div>
-          )}
+          <AnimatePresence>
+            {dropdownOpen && normalizedQuery && (
+              <motion.div
+                initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                transition={{ duration: 0.16, ease: EASE_SMOOTH }}
+                className="absolute right-0 left-0 mt-1.5 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg dark:border-slate-700 dark:bg-[#091723]"
+              >
+                {filteredItems.length > 0 ? (
+                  <ul className="max-h-64 overflow-y-auto py-1">
+                    {filteredItems.map((item) => (
+                      <li key={item.path}>
+                        <button
+                          type="button"
+                          onClick={() => handleSelectPage(item.path)}
+                          className="flex w-full items-center justify-between px-3 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-gray-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                        >
+                          <span className="font-medium">{item.label}</span>
+                          <span className="text-xs text-gray-400 dark:text-slate-400">
+                            {item.path}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="px-3 py-2.5 text-sm text-gray-500 dark:text-slate-400">
+                    No matching pages found.
+                  </p>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         <Link

@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
+import AnimatedModal from "../components/AnimatedModal";
 import { exportToCsv } from "../lib/exportCsv";
 import {
   clearCoursesError,
@@ -520,9 +521,7 @@ export default function Courses() {
         )}
       </section>
 
-      {modalOpen && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-lg rounded-xl border border-gray-200 bg-white p-5 shadow-xl dark:border-slate-800 dark:bg-[#0d1f30]">
+      <AnimatedModal open={modalOpen} onClose={closeModal}>
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-base font-semibold text-gray-900 dark:text-slate-100">
                 {editingId ? "Edit Course" : "Add Course"}
@@ -684,9 +683,7 @@ export default function Courses() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </AnimatedModal>
     </div>
   );
 }

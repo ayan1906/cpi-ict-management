@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { MotionConfig } from "motion/react";
 import { useDispatch, useSelector } from "react-redux";
 import { RouterProvider } from "react-router-dom";
 import { isSupabaseConfigured, supabase } from "./lib/supabaseClient";
@@ -65,5 +66,9 @@ export default function App() {
     };
   }, [dispatch, user?.id]);
 
-  return <RouterProvider router={router} />;
+  return (
+    <MotionConfig reducedMotion="user">
+      <RouterProvider router={router} />
+    </MotionConfig>
+  );
 }

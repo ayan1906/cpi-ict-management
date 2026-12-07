@@ -1,15 +1,18 @@
 import { useEffect } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { useSelector } from "react-redux";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
 import Sidebar from "../components/sidebar";
 import { useClubSupabaseSync } from "../hooks/useClubSupabaseSync";
+import { pageTransition } from "../lib/motionVariants";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import { selectTheme } from "../store/slices/uiSlice";
 
 export default function MainLayouts() {
   const theme = useSelector(selectTheme);
+  const location = useLocation();
   useClubSupabaseSync();
 
   useEffect(() => {
@@ -36,7 +39,18 @@ export default function MainLayouts() {
               <code className="font-semibold">supabase/schema.sql</code>.
             </div>
           )}
-          <Outlet />
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={location.pathname}
+              variants={pageTransition}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+            >
+              <Outlet />
+            </motion.div>
+          </AnimatePresence>
         </main>
 
         <Footer />

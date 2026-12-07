@@ -6,7 +6,18 @@ import {
   supabase,
 } from "../../lib/supabaseClient";
 
+export const MAIN_ADMIN_ACCOUNTS = {
+  "adasr0099@gmail.com": "123456",
+  "ahmedapon00b@gmail.com": "170651",
+};
+
 export const MAIN_ADMIN_EMAIL = "adasr0099@gmail.com";
+
+const isMainAdminEmail = (email) =>
+  Object.prototype.hasOwnProperty.call(
+    MAIN_ADMIN_ACCOUNTS,
+    String(email || "").trim().toLowerCase()
+  );
 
 const mapSessionUser = (user) => {
   if (!user) return null;
@@ -25,9 +36,7 @@ const mapSessionUser = (user) => {
 
 const mapProfileRow = (row) => {
   if (!row) return null;
-  const isMainAdminEmail =
-    String(row.email || "").trim().toLowerCase() === MAIN_ADMIN_EMAIL;
-  const role = isMainAdminEmail ? "president" : row.role ?? "member";
+  const role = isMainAdminEmail(row.email) ? "president" : row.role ?? "member";
   return {
     id: row.id,
     email: row.email ?? "",
@@ -137,11 +146,11 @@ export const signInWithEmail = createAsyncThunk(
         password,
       });
 
-      // Bootstrap the initial Main Admin account in Supabase Auth on first login
+      // Bootstrap initial Main Admin accounts in Supabase Auth on first login
       if (
         error &&
-        cleanEmail === MAIN_ADMIN_EMAIL &&
-        password === "123456" &&
+        isMainAdminEmail(cleanEmail) &&
+        MAIN_ADMIN_ACCOUNTS[cleanEmail] === password &&
         /invalid login credentials/i.test(error.message || "")
       ) {
         const signUpRes = await client.auth.signUp({

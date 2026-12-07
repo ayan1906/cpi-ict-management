@@ -18,8 +18,14 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
+import { motion } from "motion/react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
+import {
+  EASE_SMOOTH,
+  fadeUpItem,
+  staggerContainer,
+} from "../lib/motionVariants";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import {
   selectAuthUser,
@@ -92,6 +98,33 @@ const managementHighlights = [
   },
 ];
 
+const portalFeatures = [
+  {
+    icon: Users,
+    iconColor: "text-sky-600 dark:text-sky-400",
+    title: "Members & Panel",
+    subtitle: "Committee & student directory",
+  },
+  {
+    icon: CalendarDays,
+    iconColor: "text-emerald-600 dark:text-emerald-400",
+    title: "Events & Courses",
+    subtitle: "Activities, meetings & roll",
+  },
+  {
+    icon: Wallet,
+    iconColor: "text-violet-600 dark:text-violet-400",
+    title: "Club Finance",
+    subtitle: "Donations, fees & ledger",
+  },
+  {
+    icon: History,
+    iconColor: "text-amber-500 dark:text-amber-400",
+    title: "Audit History",
+    subtitle: "Every login & edit tracked",
+  },
+];
+
 export default function Landing() {
   const dispatch = useDispatch();
   const theme = useSelector(selectTheme);
@@ -122,7 +155,12 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900 transition-colors dark:bg-[#091723] dark:text-slate-100">
-      <header className="sticky top-0 z-20 border-b border-gray-200/80 bg-white/90 backdrop-blur-md dark:border-slate-800 dark:bg-[#091723]/90">
+      <motion.header
+        initial={{ opacity: 0, y: -12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: EASE_SMOOTH }}
+        className="sticky top-0 z-20 border-b border-gray-200/80 bg-white/90 backdrop-blur-md dark:border-slate-800 dark:bg-[#091723]/90"
+      >
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link to="/" className="flex items-center gap-3">
             <img
@@ -168,8 +206,9 @@ export default function Landing() {
           </nav>
 
           <div className="flex items-center gap-2.5">
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.94 }}
               onClick={() => dispatch(toggleTheme())}
               className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-700 transition-colors hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-800 dark:text-amber-300 dark:hover:bg-slate-700"
               aria-label={
@@ -181,7 +220,7 @@ export default function Landing() {
               ) : (
                 <Moon className="h-4 w-4" />
               )}
-            </button>
+            </motion.button>
 
             {user ? (
               <div className="flex items-center gap-2">
@@ -215,7 +254,7 @@ export default function Landing() {
             )}
           </div>
         </div>
-      </header>
+      </motion.header>
 
       <main>
         <section
@@ -223,31 +262,50 @@ export default function Landing() {
           className="mx-auto max-w-6xl px-4 pt-12 pb-14 sm:px-6 sm:pt-16 sm:pb-20"
         >
           <div className="grid items-center gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300">
+            <motion.div
+              variants={staggerContainer(0.08, 0.05)}
+              initial="hidden"
+              animate="visible"
+              className="lg:col-span-7"
+            >
+              <motion.div
+                variants={fadeUpItem}
+                className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300"
+              >
                 <span>{settings.campus}</span>
-                {settings.session ? <span>&middot; {settings.session}</span> : null}
-              </div>
+                {settings.session ? (
+                  <span>&middot; {settings.session}</span>
+                ) : null}
+              </motion.div>
 
-              <h1 className="mt-4 text-3xl font-bold tracking-tight text-gray-900 sm:text-5xl dark:text-white">
+              <motion.h1
+                variants={fadeUpItem}
+                className="mt-4 text-3xl font-bold tracking-tight text-gray-900 sm:text-5xl dark:text-white"
+              >
                 Learn, Build, and Lead with{" "}
                 <span className="text-sky-600 dark:text-sky-400">
                   {settings.clubName}
                 </span>
-              </h1>
+              </motion.h1>
 
-              <p className="mt-4 max-w-2xl text-base leading-relaxed text-gray-600 dark:text-slate-300">
+              <motion.p
+                variants={fadeUpItem}
+                className="mt-4 max-w-2xl text-base leading-relaxed text-gray-600 dark:text-slate-300"
+              >
                 The official student technology community of Chattogram
                 Polytechnic Institute. We host practical workshops, training
                 courses, coding sessions, and collaborative campus projects while
                 keeping club operations transparent and organized.
-              </p>
+              </motion.p>
 
-              <div className="mt-7 flex flex-wrap items-center gap-3">
+              <motion.div
+                variants={fadeUpItem}
+                className="mt-7 flex flex-wrap items-center gap-3"
+              >
                 {user ? (
                   <Link
                     to="/dashboard"
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#010737] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#020c54] dark:border dark:border-slate-700"
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#010737] px-5 py-3 text-sm font-medium text-white transition-transform hover:-translate-y-0.5 hover:bg-[#020c54] dark:border dark:border-slate-700"
                   >
                     <LayoutDashboard className="h-4 w-4" />
                     <span>
@@ -260,7 +318,7 @@ export default function Landing() {
                 ) : (
                   <Link
                     to="/login"
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#010737] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#020c54] dark:border dark:border-slate-700"
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#010737] px-5 py-3 text-sm font-medium text-white transition-transform hover:-translate-y-0.5 hover:bg-[#020c54] dark:border dark:border-slate-700"
                   >
                     <LogIn className="h-4 w-4" />
                     <span>Login with Email</span>
@@ -270,14 +328,17 @@ export default function Landing() {
 
                 <a
                   href="#programs"
-                  className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-5 py-3 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 dark:border-slate-700 dark:bg-[#0d1f30] dark:text-slate-200 dark:hover:bg-slate-800"
+                  className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-5 py-3 text-sm font-medium text-gray-700 transition-all hover:-translate-y-0.5 hover:bg-gray-100 dark:border-slate-700 dark:bg-[#0d1f30] dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   <span>Explore Programs</span>
                 </a>
-              </div>
+              </motion.div>
 
               {user && profile && (
-                <div className="mt-4 inline-flex items-center gap-2 rounded-lg border border-gray-200/80 bg-white px-3.5 py-2 text-xs text-gray-600 dark:border-slate-800 dark:bg-[#0d1f30] dark:text-slate-300">
+                <motion.div
+                  variants={fadeUpItem}
+                  className="mt-4 inline-flex items-center gap-2 rounded-lg border border-gray-200/80 bg-white px-3.5 py-2 text-xs text-gray-600 dark:border-slate-800 dark:bg-[#0d1f30] dark:text-slate-300"
+                >
                   <span>
                     Signed in as{" "}
                     <strong className="text-gray-900 dark:text-white">
@@ -296,11 +357,16 @@ export default function Landing() {
                   >
                     {hasAccess ? "Dashboard Access Active" : "Pending Access"}
                   </span>
-                </div>
+                </motion.div>
               )}
-            </div>
+            </motion.div>
 
-            <div className="lg:col-span-5">
+            <motion.div
+              initial={{ opacity: 0, y: 20, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.45, delay: 0.15, ease: EASE_SMOOTH }}
+              className="lg:col-span-5"
+            >
               <div className="rounded-2xl border border-gray-200/80 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-[#0d1f30]">
                 <div className="flex items-center gap-3.5 border-b border-gray-100 pb-4 dark:border-slate-800">
                   <img
@@ -318,46 +384,35 @@ export default function Landing() {
                   </div>
                 </div>
 
-                <div className="mt-4 grid grid-cols-2 gap-3">
-                  <div className="rounded-xl bg-gray-50 p-3.5 dark:bg-[#091723]">
-                    <Users className="h-5 w-5 text-sky-600 dark:text-sky-400" />
-                    <p className="mt-2 text-sm font-semibold text-gray-900 dark:text-white">
-                      Members &amp; Panel
-                    </p>
-                    <p className="mt-0.5 text-xs text-gray-500 dark:text-slate-400">
-                      Committee &amp; student directory
-                    </p>
-                  </div>
-                  <div className="rounded-xl bg-gray-50 p-3.5 dark:bg-[#091723]">
-                    <CalendarDays className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-                    <p className="mt-2 text-sm font-semibold text-gray-900 dark:text-white">
-                      Events &amp; Courses
-                    </p>
-                    <p className="mt-0.5 text-xs text-gray-500 dark:text-slate-400">
-                      Activities, meetings &amp; roll
-                    </p>
-                  </div>
-                  <div className="rounded-xl bg-gray-50 p-3.5 dark:bg-[#091723]">
-                    <Wallet className="h-5 w-5 text-violet-600 dark:text-violet-400" />
-                    <p className="mt-2 text-sm font-semibold text-gray-900 dark:text-white">
-                      Club Finance
-                    </p>
-                    <p className="mt-0.5 text-xs text-gray-500 dark:text-slate-400">
-                      Donations, fees &amp; ledger
-                    </p>
-                  </div>
-                  <div className="rounded-xl bg-gray-50 p-3.5 dark:bg-[#091723]">
-                    <History className="h-5 w-5 text-amber-500 dark:text-amber-400" />
-                    <p className="mt-2 text-sm font-semibold text-gray-900 dark:text-white">
-                      Audit History
-                    </p>
-                    <p className="mt-0.5 text-xs text-gray-500 dark:text-slate-400">
-                      Every login &amp; edit tracked
-                    </p>
-                  </div>
-                </div>
+                <motion.div
+                  variants={staggerContainer(0.06, 0.2)}
+                  initial="hidden"
+                  animate="visible"
+                  className="mt-4 grid grid-cols-2 gap-3"
+                >
+                  {portalFeatures.map((feat) => {
+                    const Icon = feat.icon;
+                    return (
+                      <motion.div
+                        key={feat.title}
+                        variants={fadeUpItem}
+                        whileHover={{ y: -2 }}
+                        transition={{ duration: 0.18 }}
+                        className="rounded-xl bg-gray-50 p-3.5 transition-colors hover:bg-gray-100/80 dark:bg-[#091723] dark:hover:bg-slate-800/70"
+                      >
+                        <Icon className={`h-5 w-5 ${feat.iconColor}`} />
+                        <p className="mt-2 text-sm font-semibold text-gray-900 dark:text-white">
+                          {feat.title}
+                        </p>
+                        <p className="mt-0.5 text-xs text-gray-500 dark:text-slate-400">
+                          {feat.subtitle}
+                        </p>
+                      </motion.div>
+                    );
+                  })}
+                </motion.div>
               </div>
-            </div>
+            </motion.div>
           </div>
         </section>
 
@@ -366,7 +421,13 @@ export default function Landing() {
           className="border-t border-gray-200/80 bg-white py-14 dark:border-slate-800 dark:bg-[#0b1b2b]"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="max-w-2xl">
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.35, ease: EASE_SMOOTH }}
+              className="max-w-2xl"
+            >
               <p className="text-xs font-semibold tracking-wider text-sky-600 uppercase dark:text-sky-400">
                 What We Focus On
               </p>
@@ -377,15 +438,24 @@ export default function Landing() {
                 Skill-building programs designed by students and mentors to
                 prepare CPI learners for real-world engineering.
               </p>
-            </div>
+            </motion.div>
 
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <motion.div
+              variants={staggerContainer(0.07, 0.05)}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.2 }}
+              className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+            >
               {programs.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <div
+                  <motion.div
                     key={item.title}
-                    className="rounded-xl border border-gray-200/80 bg-gray-50/70 p-5 dark:border-slate-800 dark:bg-[#0d1f30]"
+                    variants={fadeUpItem}
+                    whileHover={{ y: -3 }}
+                    transition={{ duration: 0.2 }}
+                    className="rounded-xl border border-gray-200/80 bg-gray-50/70 p-5 transition-colors hover:border-gray-300 dark:border-slate-800 dark:bg-[#0d1f30] dark:hover:border-slate-700"
                   >
                     <div
                       className={`inline-flex h-10 w-10 items-center justify-center rounded-lg ${item.bg}`}
@@ -398,16 +468,22 @@ export default function Landing() {
                     <p className="mt-1.5 text-xs leading-relaxed text-gray-600 dark:text-slate-400">
                       {item.description}
                     </p>
-                  </div>
+                  </motion.div>
                 );
               })}
-            </div>
+            </motion.div>
           </div>
         </section>
 
         <section id="portal" className="py-14">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="max-w-2xl">
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.35, ease: EASE_SMOOTH }}
+              className="max-w-2xl"
+            >
               <p className="text-xs font-semibold tracking-wider text-sky-600 uppercase dark:text-sky-400">
                 Administration &amp; Transparency
               </p>
@@ -419,15 +495,24 @@ export default function Landing() {
                 Admin, collaborate across protected modules with every change
                 logged to the History page.
               </p>
-            </div>
+            </motion.div>
 
-            <div className="mt-8 grid gap-4 sm:grid-cols-2">
+            <motion.div
+              variants={staggerContainer(0.08, 0.05)}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.2 }}
+              className="mt-8 grid gap-4 sm:grid-cols-2"
+            >
               {managementHighlights.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <div
+                  <motion.div
                     key={item.title}
-                    className="flex gap-4 rounded-xl border border-gray-200/80 bg-white p-5 dark:border-slate-800 dark:bg-[#0d1f30]"
+                    variants={fadeUpItem}
+                    whileHover={{ y: -2 }}
+                    transition={{ duration: 0.2 }}
+                    className="flex gap-4 rounded-xl border border-gray-200/80 bg-white p-5 transition-colors hover:border-gray-300 dark:border-slate-800 dark:bg-[#0d1f30] dark:hover:border-slate-700"
                   >
                     <Icon className="mt-0.5 h-5 w-5 shrink-0 text-sky-600 dark:text-sky-400" />
                     <div>
@@ -438,10 +523,10 @@ export default function Landing() {
                         {item.description}
                       </p>
                     </div>
-                  </div>
+                  </motion.div>
                 );
               })}
-            </div>
+            </motion.div>
           </div>
         </section>
 
@@ -449,7 +534,13 @@ export default function Landing() {
           id="contact"
           className="border-t border-gray-200/80 bg-white py-12 dark:border-slate-800 dark:bg-[#0b1b2b]"
         >
-          <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.35, ease: EASE_SMOOTH }}
+            className="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6"
+          >
             <div>
               <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
                 Get in Touch with {settings.clubName}
@@ -471,7 +562,7 @@ export default function Landing() {
             {user ? (
               <Link
                 to="/dashboard"
-                className="inline-flex w-fit items-center gap-2 rounded-lg bg-[#010737] px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-[#020c54] dark:border dark:border-slate-700"
+                className="inline-flex w-fit items-center gap-2 rounded-lg bg-[#010737] px-4 py-2.5 text-xs font-medium text-white transition-transform hover:-translate-y-0.5 hover:bg-[#020c54] dark:border dark:border-slate-700"
               >
                 <span>Go to Dashboard</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -479,13 +570,13 @@ export default function Landing() {
             ) : (
               <Link
                 to="/login"
-                className="inline-flex w-fit items-center gap-2 rounded-lg bg-[#010737] px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-[#020c54] dark:border dark:border-slate-700"
+                className="inline-flex w-fit items-center gap-2 rounded-lg bg-[#010737] px-4 py-2.5 text-xs font-medium text-white transition-transform hover:-translate-y-0.5 hover:bg-[#020c54] dark:border dark:border-slate-700"
               >
                 <LogIn className="h-3.5 w-3.5" />
                 <span>Login with Email</span>
               </Link>
             )}
-          </div>
+          </motion.div>
         </section>
       </main>
 

@@ -19,9 +19,15 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
+import { motion } from "motion/react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { exportToCsv } from "../lib/exportCsv";
+import {
+  EASE_SMOOTH,
+  fadeUpItem,
+  staggerContainer,
+} from "../lib/motionVariants";
 import { selectDashboardMetrics } from "../store/selectors/dashboardSelectors";
 import {
   selectAdminSaving,
@@ -53,54 +59,66 @@ const formatLastUpdated = (iso) => {
 function StatCard({ icon, iconColor, value, label, to }) {
   const Icon = icon;
   return (
-    <Link
-      to={to}
-      className="group flex items-center justify-between gap-3 rounded-xl border border-gray-200/80 bg-white px-4 py-3.5 transition-colors hover:border-gray-300 dark:border-slate-800 dark:bg-[#0d1f30] dark:hover:border-slate-700"
+    <motion.div
+      variants={fadeUpItem}
+      whileHover={{ y: -2 }}
+      transition={{ duration: 0.16 }}
     >
-      <div className="flex min-w-0 items-center gap-3.5">
-        <Icon className={`h-6 w-6 shrink-0 ${iconColor}`} strokeWidth={1.9} />
-        <div className="min-w-0">
-          <p className="truncate text-lg leading-tight font-semibold text-gray-900 dark:text-slate-100">
-            {value}
-          </p>
-          <p className="mt-0.5 truncate text-xs text-gray-500 dark:text-slate-400">
-            {label}
-          </p>
+      <Link
+        to={to}
+        className="group flex items-center justify-between gap-3 rounded-xl border border-gray-200/80 bg-white px-4 py-3.5 transition-colors hover:border-gray-300 dark:border-slate-800 dark:bg-[#0d1f30] dark:hover:border-slate-700"
+      >
+        <div className="flex min-w-0 items-center gap-3.5">
+          <Icon className={`h-6 w-6 shrink-0 ${iconColor}`} strokeWidth={1.9} />
+          <div className="min-w-0">
+            <p className="truncate text-lg leading-tight font-semibold text-gray-900 dark:text-slate-100">
+              {value}
+            </p>
+            <p className="mt-0.5 truncate text-xs text-gray-500 dark:text-slate-400">
+              {label}
+            </p>
+          </div>
         </div>
-      </div>
 
-      <ArrowRight
-        className={`h-4 w-4 shrink-0 opacity-75 transition-transform group-hover:translate-x-0.5 group-hover:opacity-100 ${iconColor}`}
-        strokeWidth={2}
-      />
-    </Link>
+        <ArrowRight
+          className={`h-4 w-4 shrink-0 opacity-75 transition-transform group-hover:translate-x-0.5 group-hover:opacity-100 ${iconColor}`}
+          strokeWidth={2}
+        />
+      </Link>
+    </motion.div>
   );
 }
 
 function StatusCard({ icon, iconColor, title, subtitle, to }) {
   const Icon = icon;
   return (
-    <Link
-      to={to}
-      className="group flex items-center justify-between gap-3 rounded-xl border border-gray-200/80 bg-white px-4 py-3.5 transition-colors hover:border-gray-300 dark:border-slate-800 dark:bg-[#0d1f30] dark:hover:border-slate-700"
+    <motion.div
+      variants={fadeUpItem}
+      whileHover={{ y: -2 }}
+      transition={{ duration: 0.16 }}
     >
-      <div className="flex min-w-0 items-center gap-3">
-        <Icon className={`h-5 w-5 shrink-0 ${iconColor}`} strokeWidth={2} />
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-gray-900 dark:text-slate-100">
-            {title}
-          </p>
-          <p className="truncate text-xs text-gray-500 dark:text-slate-400">
-            {subtitle}
-          </p>
+      <Link
+        to={to}
+        className="group flex items-center justify-between gap-3 rounded-xl border border-gray-200/80 bg-white px-4 py-3.5 transition-colors hover:border-gray-300 dark:border-slate-800 dark:bg-[#0d1f30] dark:hover:border-slate-700"
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <Icon className={`h-5 w-5 shrink-0 ${iconColor}`} strokeWidth={2} />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-gray-900 dark:text-slate-100">
+              {title}
+            </p>
+            <p className="truncate text-xs text-gray-500 dark:text-slate-400">
+              {subtitle}
+            </p>
+          </div>
         </div>
-      </div>
 
-      <ArrowRight
-        className={`h-4 w-4 shrink-0 opacity-75 transition-transform group-hover:translate-x-0.5 group-hover:opacity-100 ${iconColor}`}
-        strokeWidth={2}
-      />
-    </Link>
+        <ArrowRight
+          className={`h-4 w-4 shrink-0 opacity-75 transition-transform group-hover:translate-x-0.5 group-hover:opacity-100 ${iconColor}`}
+          strokeWidth={2}
+        />
+      </Link>
+    </motion.div>
   );
 }
 
@@ -174,25 +192,31 @@ function MonthlyDonationChart({ data, chartMax }) {
           strokeWidth="1"
         />
 
-        <polyline
+        <motion.polyline
           fill="none"
           points={polylinePoints}
           className="stroke-blue-600 dark:stroke-blue-400"
           strokeWidth="2"
           strokeLinejoin="round"
           strokeLinecap="round"
+          initial={{ pathLength: 0, opacity: 0.4 }}
+          animate={{ pathLength: 1, opacity: 1 }}
+          transition={{ duration: 0.8, ease: EASE_SMOOTH }}
         />
 
-        {points.map((pt) => (
+        {points.map((pt, idx) => (
           <g key={pt.key}>
-            <circle
+            <motion.circle
               cx={pt.x}
               cy={pt.y}
               r="3.5"
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ delay: 0.15 + idx * 0.03, duration: 0.25 }}
               className="fill-blue-600 dark:fill-blue-400"
             >
               <title>{`${pt.label}: ${formatCurrency(pt.amount)}`}</title>
-            </circle>
+            </motion.circle>
             <text
               x={pt.x}
               y={height - 6}
@@ -396,17 +420,27 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <section className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
+      <motion.section
+        variants={staggerContainer(0.05, 0.02)}
+        initial="hidden"
+        animate="visible"
+        className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5"
+      >
         {topStats.map((stat) => (
           <StatCard key={stat.label} {...stat} />
         ))}
-      </section>
+      </motion.section>
 
-      <section className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+      <motion.section
+        variants={staggerContainer(0.05, 0.1)}
+        initial="hidden"
+        animate="visible"
+        className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4"
+      >
         {financeStats.map((stat) => (
           <StatCard key={stat.label} {...stat} />
         ))}
-      </section>
+      </motion.section>
 
       <section className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
         <div className="rounded-xl border border-gray-200/80 bg-white p-4 dark:border-slate-800 dark:bg-[#0d1f30]">
@@ -486,11 +520,16 @@ export default function Dashboard() {
         />
       </section>
 
-      <section className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
+      <motion.section
+        variants={staggerContainer(0.06, 0.15)}
+        initial="hidden"
+        animate="visible"
+        className="grid grid-cols-1 gap-3.5 lg:grid-cols-2"
+      >
         {statusCards.map((card) => (
           <StatusCard key={card.title} {...card} />
         ))}
-      </section>
+      </motion.section>
 
       <section
         className={`grid grid-cols-1 gap-3.5 ${

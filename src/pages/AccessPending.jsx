@@ -1,6 +1,8 @@
 import { AlertCircle, ArrowLeft, Clock, LogOut, RefreshCw } from "lucide-react";
+import { motion } from "motion/react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
+import { EASE_SMOOTH } from "../lib/motionVariants";
 import {
   selectAuthUser,
   selectProfileError,
@@ -23,7 +25,12 @@ export default function AccessPending() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-gray-50 px-4 py-12 text-gray-900 dark:bg-[#091723] dark:text-slate-100">
-      <div className="w-full max-w-md rounded-2xl border border-gray-200/80 bg-white p-7 shadow-xs dark:border-slate-800 dark:bg-[#0d1f30]">
+      <motion.div
+        initial={{ opacity: 0, y: 14, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.3, ease: EASE_SMOOTH }}
+        className="w-full max-w-md rounded-2xl border border-gray-200/80 bg-white p-7 shadow-xs dark:border-slate-800 dark:bg-[#0d1f30]"
+      >
         <div className="flex flex-col items-center text-center">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300">
             <Clock className="h-6 w-6" />
@@ -63,8 +70,9 @@ export default function AccessPending() {
         )}
 
         <div className="mt-6 flex flex-col gap-2.5">
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.99 }}
             disabled={profileLoading}
             onClick={() => dispatch(syncCurrentUserProfile())}
             className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#010737] px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-[#020c54] disabled:opacity-50 dark:border dark:border-slate-700"
@@ -73,7 +81,7 @@ export default function AccessPending() {
               className={`h-3.5 w-3.5 ${profileLoading ? "animate-spin" : ""}`}
             />
             <span>Check Access Status</span>
-          </button>
+          </motion.button>
 
           <div className="grid grid-cols-2 gap-2.5">
             <Link
@@ -94,7 +102,7 @@ export default function AccessPending() {
             </button>
           </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

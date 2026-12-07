@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { exportToCsv } from "../lib/exportCsv";
+import AnimatedModal from "./AnimatedModal";
 
 const PAGE_STEP = 10;
 
@@ -617,9 +618,7 @@ export default function DirectoryPage({
         )}
       </section>
 
-      {modalOpen && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-lg rounded-xl border border-gray-200 bg-white p-5 shadow-xl dark:border-slate-800 dark:bg-[#0d1f30]">
+      <AnimatedModal open={modalOpen} onClose={closeModal}>
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-base font-semibold text-gray-900 dark:text-slate-100">
                 {editingId ? `Edit ${countLabel.slice(0, -1)}` : addButtonLabel}
@@ -803,9 +802,7 @@ export default function DirectoryPage({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </AnimatedModal>
     </div>
   );
 }

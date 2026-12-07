@@ -11,8 +11,10 @@ import {
   User,
   UserPlus,
 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, Navigate, useLocation } from "react-router-dom";
+import { EASE_SMOOTH } from "../lib/motionVariants";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import {
   clearAuthError,
@@ -75,7 +77,12 @@ export default function Login() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-gray-50 px-4 py-12 text-gray-900 dark:bg-[#091723] dark:text-slate-100">
-      <div className="w-full max-w-md rounded-2xl border border-gray-200/80 bg-white p-7 shadow-xs dark:border-slate-800 dark:bg-[#0d1f30]">
+      <motion.div
+        initial={{ opacity: 0, y: 16, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.35, ease: EASE_SMOOTH }}
+        className="w-full max-w-md rounded-2xl border border-gray-200/80 bg-white p-7 shadow-xs dark:border-slate-800 dark:bg-[#0d1f30]"
+      >
         <div className="flex flex-col items-center text-center">
           <img
             src="/logo.jpg"
@@ -96,28 +103,33 @@ export default function Login() {
         </div>
 
         <div className="mt-5 grid grid-cols-2 gap-1.5 rounded-lg bg-gray-100 p-1 dark:bg-[#091723]">
-          <button
-            type="button"
-            onClick={() => handleModeSwitch("signin")}
-            className={`rounded-md py-1.5 text-xs font-medium transition-colors ${
-              mode === "signin"
-                ? "bg-white text-gray-900 shadow-xs dark:bg-[#0d1f30] dark:text-white"
-                : "text-gray-600 hover:text-gray-900 dark:text-slate-400 dark:hover:text-white"
-            }`}
-          >
-            Sign In
-          </button>
-          <button
-            type="button"
-            onClick={() => handleModeSwitch("signup")}
-            className={`rounded-md py-1.5 text-xs font-medium transition-colors ${
-              mode === "signup"
-                ? "bg-white text-gray-900 shadow-xs dark:bg-[#0d1f30] dark:text-white"
-                : "text-gray-600 hover:text-gray-900 dark:text-slate-400 dark:hover:text-white"
-            }`}
-          >
-            Create Account
-          </button>
+          {[
+            { id: "signin", label: "Sign In" },
+            { id: "signup", label: "Create Account" },
+          ].map((tab) => {
+            const active = mode === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => handleModeSwitch(tab.id)}
+                className={`relative rounded-md py-1.5 text-xs font-medium transition-colors ${
+                  active
+                    ? "text-gray-900 dark:text-white"
+                    : "text-gray-600 hover:text-gray-900 dark:text-slate-400 dark:hover:text-white"
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="login-mode-pill"
+                    transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                    className="absolute inset-0 rounded-md bg-white shadow-xs dark:bg-[#0d1f30]"
+                  />
+                )}
+                <span className="relative z-10">{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         {!isSupabaseConfigured && (
@@ -132,41 +144,57 @@ export default function Login() {
           </div>
         )}
 
-        {authError && (
-          <div className="mt-4 flex items-start justify-between gap-2 rounded-lg border border-rose-300/70 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
-            <span className="flex items-start gap-2">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{authError}</span>
-            </span>
-            <button
-              type="button"
-              onClick={() => dispatch(clearAuthError())}
-              className="shrink-0 underline"
+        <AnimatePresence>
+          {authError && (
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.18 }}
+              className="mt-4 flex items-start justify-between gap-2 rounded-lg border border-rose-300/70 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
             >
-              Dismiss
-            </button>
-          </div>
-        )}
+              <span className="flex items-start gap-2">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{authError}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => dispatch(clearAuthError())}
+                className="shrink-0 underline"
+              >
+                Dismiss
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
-          {mode === "signup" && (
-            <div>
-              <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-slate-300">
-                Full Name
-              </label>
-              <div className="relative">
-                <User className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                <input
-                  type="text"
-                  required
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Enter your full name"
-                  className={inputClass}
-                />
-              </div>
-            </div>
-          )}
+          <AnimatePresence initial={false}>
+            {mode === "signup" && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.2, ease: EASE_SMOOTH }}
+                className="overflow-hidden"
+              >
+                <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-slate-300">
+                  Full Name
+                </label>
+                <div className="relative">
+                  <User className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                  <input
+                    type="text"
+                    required
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Enter your full name"
+                    className={inputClass}
+                  />
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           <div>
             <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-slate-300">
@@ -219,8 +247,9 @@ export default function Login() {
             </div>
           </div>
 
-          <button
+          <motion.button
             type="submit"
+            whileTap={{ scale: 0.99 }}
             disabled={loading || !isSupabaseConfigured}
             className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#010737] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#020c54] disabled:cursor-not-allowed disabled:opacity-50 dark:border dark:border-slate-700"
           >
@@ -232,7 +261,7 @@ export default function Login() {
               <UserPlus className="h-4 w-4" />
             )}
             <span>{mode === "signin" ? "Sign In" : "Create Account"}</span>
-          </button>
+          </motion.button>
         </form>
 
         <div className="mt-6 border-t border-gray-100 pt-4 text-center dark:border-slate-800">
@@ -244,7 +273,7 @@ export default function Login() {
             <span>Back to Landing Page</span>
           </Link>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }
