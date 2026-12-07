@@ -1,13 +1,19 @@
 import { useEffect } from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import { fetchActivities } from "../store/slices/activitiesSlice";
+import { fetchAdminUsers } from "../store/slices/adminSlice";
 import { fetchAttendance } from "../store/slices/attendanceSlice";
+import {
+  selectHasDashboardAccess,
+  selectIsAdminOrPresident,
+} from "../store/slices/authSlice";
 import { fetchCommitteeMembers } from "../store/slices/committeeSlice";
 import { fetchCourseFees } from "../store/slices/courseFeesSlice";
 import { fetchCourses } from "../store/slices/coursesSlice";
 import { fetchDonors } from "../store/slices/donationsSlice";
 import { fetchFinance } from "../store/slices/financeSlice";
+import { fetchHistory } from "../store/slices/historySlice";
 import { fetchMeetings } from "../store/slices/meetingsSlice";
 import { fetchMembers } from "../store/slices/membersSlice";
 import { fetchSettings } from "../store/slices/settingsSlice";
@@ -15,9 +21,13 @@ import { fetchTasks } from "../store/slices/tasksSlice";
 
 export function useClubSupabaseSync() {
   const dispatch = useDispatch();
+  const hasDashboardAccess = useSelector(selectHasDashboardAccess);
+  const isAdminOrPresident = useSelector(selectIsAdminOrPresident);
 
   useEffect(() => {
-    if (!isSupabaseConfigured || !supabase) return undefined;
+    if (!isSupabaseConfigured || !supabase || !hasDashboardAccess) {
+      return undefined;
+    }
 
     dispatch(fetchDonors());
     dispatch(fetchCommitteeMembers());
@@ -30,6 +40,11 @@ export function useClubSupabaseSync() {
     dispatch(fetchAttendance());
     dispatch(fetchFinance());
     dispatch(fetchSettings());
+    dispatch(fetchHistory());
+
+    if (isAdminOrPresident) {
+      dispatch(fetchAdminUsers());
+    }
 
     const tableHandlers = [
       ["donors", () => dispatch(fetchDonors())],
@@ -44,7 +59,15 @@ export function useClubSupabaseSync() {
       ["finance_incomes", () => dispatch(fetchFinance())],
       ["finance_expenses", () => dispatch(fetchFinance())],
       ["club_settings", () => dispatch(fetchSettings())],
+      ["audit_logs", () => dispatch(fetchHistory())],
     ];
+
+    if (isAdminOrPresident) {
+      tableHandlers.push(
+        ["user_profiles", () => dispatch(fetchAdminUsers())],
+        ["access_invites", () => dispatch(fetchAdminUsers())]
+      );
+    }
 
     const channel = supabase.channel("club-db-realtime");
     for (const [table, handler] of tableHandlers) {
@@ -59,5 +82,5 @@ export function useClubSupabaseSync() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [dispatch]);
+  }, [dispatch, hasDashboardAccess, isAdminOrPresident]);
 }

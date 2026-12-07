@@ -14,7 +14,9 @@ A club management web application for **CPI ICT Club** built with React, Vite, T
 
 | Page | Route | Description |
 | --- | --- | --- |
-| Dashboard | `/` | Live KPIs, income/expense breakdown, 12-month donation chart, task & activity status summaries |
+| Landing | `/` | Public CPI ICT Club landing page with Google Sign-In via Supabase |
+| Login | `/login` | Dedicated Google OAuth sign-in page |
+| President Dashboard | `/dashboard` | Main President Dashboard with live KPIs, finance breakdown, donation chart, recent history, and quick Admin/Access controls |
 | Monthly Donators | `/monthly-donation` | Donor records synced live with Finance Ledger & Dashboard |
 | Committee | `/committee` | Committee directory with search, status filter, avatar/initials, and mobile card view |
 | Members | `/members` | Club member directory with search, status filter, student ID, and mobile card view |
@@ -25,6 +27,8 @@ A club management web application for **CPI ICT Club** built with React, Vite, T
 | Courses | `/courses` | Training courses with trainer, target semester, start/end dates, schedule, and fee |
 | Course Fees | `/course-fees` | Student fee tracking (`Paid`, `Partial`, `Pending`) auto-linked to Finance & Dashboard |
 | Attendance | `/attendance` | Session attendance tracker with course/activity and member auto-suggestions |
+| History | `/history` | Live audit trail recording every create, update, delete, settings, and access change by every user |
+| Admin Access | `/admin-access` | President-controlled role (`Admin` / `Member`), email pre-authorization, and Dashboard Access manager |
 | Settings | `/settings` | Club profile settings (persisted in Supabase), light/dark mode toggle, and manual sync |
 
 ## Features
@@ -74,11 +78,13 @@ supabase/
 npm install
 ```
 
-### 2. Configure Supabase Database
+### 2. Configure Supabase Database & Google OAuth
 
 1. Create a project in the [Supabase Dashboard](https://supabase.com/dashboard).
 2. Open **SQL Editor → New Query**, paste the contents of `supabase/schema.sql`, and run it.
-   - This creates all 12 tables (`donors`, `committee_members`, `members`, `activities`, `tasks`, `finance_incomes`, `finance_expenses`, `meetings`, `courses`, `course_fees`, `attendance`, `club_settings`), indexes, RLS policies, and Realtime publications.
+   - This creates all 15 tables (`donors`, `committee_members`, `members`, `activities`, `tasks`, `finance_incomes`, `finance_expenses`, `meetings`, `courses`, `course_fees`, `attendance`, `club_settings`, `user_profiles`, `access_invites`, `audit_logs`), RLS policies, RPC functions, triggers, and Realtime publications.
+3. Enable **Google** under **Authentication → Providers** in Supabase Dashboard, add your Google OAuth Client ID & Secret, and add `http://localhost:5173/dashboard` (and your production `/dashboard` URL) to **Authentication → URL Configuration → Redirect URLs**.
+4. The very first Google account that signs in is automatically assigned the **Main President** role with full dashboard access. Subsequent Google accounts wait in **Pending Approval** until the President grants dashboard access or promotes them to **Admin** from the President Dashboard or `/admin-access`.
 
 ### 3. Configure Environment Variables
 

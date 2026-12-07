@@ -1,4 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { logAuditEvent } from "../../lib/auditLogger";
 import { requireSupabase } from "../../lib/supabaseClient";
 
 const TABLE = "club_settings";
@@ -44,6 +45,12 @@ export const saveSettingsInDb = createAsyncThunk(
   async (values, { rejectWithValue }) => {
     try {
       const client = requireSupabase();
+      const { data: prevData } = await client
+        .from(TABLE)
+        .select("*")
+        .eq("id", DEFAULT_ID)
+        .maybeSingle();
+
       const payload = {
         id: DEFAULT_ID,
         club_name: String(values.clubName || defaultSettings.clubName).trim(),
@@ -60,6 +67,15 @@ export const saveSettingsInDb = createAsyncThunk(
         .single();
 
       if (error) throw new Error(error.message);
+
+      await logAuditEvent({
+        action: "settings_update",
+        entityType: TABLE,
+        entityId: DEFAULT_ID,
+        oldData: prevData || null,
+        newData: data,
+      });
+
       return mapRow(data);
     } catch (err) {
       return rejectWithValue(err.message);

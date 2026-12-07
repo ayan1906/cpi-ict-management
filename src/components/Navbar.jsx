@@ -1,8 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { Menu, Moon, Search, Sun, X } from "lucide-react";
+import { Home, LogOut, Menu, Moon, Search, Sun, X } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { navItems } from "../constants/navItems";
+import {
+  selectAuthUser,
+  selectIsAdminOrPresident,
+  selectUserProfile,
+  signOutUser,
+} from "../store/slices/authSlice";
 import {
   clearSearchQuery,
   openSidebar,
@@ -19,16 +25,24 @@ export default function Navbar() {
 
   const theme = useSelector(selectTheme);
   const searchQuery = useSelector(selectSearchQuery);
+  const user = useSelector(selectAuthUser);
+  const profile = useSelector(selectUserProfile);
+  const isAdminOrPresident = useSelector(selectIsAdminOrPresident);
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const searchContainerRef = useRef(null);
 
+  const searchableItems = navItems.filter(
+    (item) => !item.adminOnly || isAdminOrPresident
+  );
+
   const currentPage =
-    navItems.find((item) => item.path === location.pathname)?.label ?? "CPI ICT Club";
+    navItems.find((item) => item.path === location.pathname)?.label ??
+    "CPI ICT Club";
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const filteredItems = normalizedQuery
-    ? navItems.filter(
+    ? searchableItems.filter(
         (item) =>
           item.label.toLowerCase().includes(normalizedQuery) ||
           item.keywords.some((kw) => kw.includes(normalizedQuery))
@@ -62,6 +76,15 @@ export default function Navbar() {
     }
   };
 
+  const displayName = profile?.fullName || user?.fullName || user?.email || "";
+  const avatarUrl = profile?.avatarUrl || user?.avatarUrl || "";
+  const roleLabel =
+    profile?.role === "president"
+      ? "President"
+      : profile?.role === "admin"
+        ? "Admin"
+        : "Member";
+
   return (
     <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b border-gray-200 bg-white px-4 transition-colors dark:border-slate-800 dark:bg-[#091723]">
       <div className="flex items-center gap-3">
@@ -79,8 +102,11 @@ export default function Navbar() {
         </h2>
       </div>
 
-      <div className="flex flex-1 items-center justify-end gap-3">
-        <div ref={searchContainerRef} className="relative w-full max-w-xs sm:max-w-sm">
+      <div className="flex flex-1 items-center justify-end gap-2.5">
+        <div
+          ref={searchContainerRef}
+          className="relative w-full max-w-[200px] sm:max-w-xs"
+        >
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400 dark:text-slate-400" />
           <input
             type="text"
@@ -91,7 +117,7 @@ export default function Navbar() {
               setDropdownOpen(true);
             }}
             onKeyDown={handleSearchKeyDown}
-            placeholder="Search pages or sections..."
+            placeholder="Search pages..."
             aria-label="Search"
             className="w-full rounded-4xl border border-gray-200 bg-gray-50 py-1.5 pr-8 pl-9 text-sm text-gray-900 placeholder-gray-400 outline-none transition-colors focus:border-[#010737] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-400 dark:focus:border-indigo-400 dark:focus:bg-slate-800"
           />
@@ -134,15 +160,68 @@ export default function Navbar() {
           )}
         </div>
 
+        <Link
+          to="/"
+          className="hidden h-9 items-center justify-center rounded-lg border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-100 sm:inline-flex dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          title="Public Landing Page"
+        >
+          <Home className="h-4 w-4" />
+        </Link>
+
         <button
           type="button"
           onClick={() => dispatch(toggleTheme())}
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-700 transition-colors hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-800 dark:text-amber-300 dark:hover:bg-slate-700"
-          aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-          title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+          aria-label={
+            theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+          }
+          title={
+            theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+          }
         >
-          {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          {theme === "dark" ? (
+            <Sun className="h-4 w-4" />
+          ) : (
+            <Moon className="h-4 w-4" />
+          )}
         </button>
+
+        {user && (
+          <div className="flex items-center gap-2 border-l border-gray-200 pl-2.5 dark:border-slate-800">
+            <div className="hidden items-center gap-2 lg:flex">
+              {avatarUrl ? (
+                <img
+                  src={avatarUrl}
+                  alt={displayName}
+                  className="h-7 w-7 rounded-full object-cover"
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#010737] text-[11px] font-semibold text-white">
+                  {(displayName || "U").charAt(0).toUpperCase()}
+                </div>
+              )}
+              <div className="leading-tight">
+                <p className="max-w-[120px] truncate text-xs font-medium text-gray-900 dark:text-slate-100">
+                  {displayName}
+                </p>
+                <p className="text-[10px] font-semibold text-sky-600 uppercase dark:text-sky-400">
+                  {roleLabel}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => dispatch(signOutUser())}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
+              title="Sign out"
+              aria-label="Sign out"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          </div>
+        )}
       </div>
     </header>
   );

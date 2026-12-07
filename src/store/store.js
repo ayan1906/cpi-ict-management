@@ -1,11 +1,14 @@
 import { configureStore } from "@reduxjs/toolkit";
 import activitiesReducer from "./slices/activitiesSlice";
+import adminReducer from "./slices/adminSlice";
 import attendanceReducer from "./slices/attendanceSlice";
+import authReducer from "./slices/authSlice";
 import committeeReducer from "./slices/committeeSlice";
 import courseFeesReducer from "./slices/courseFeesSlice";
 import coursesReducer from "./slices/coursesSlice";
 import donationsReducer from "./slices/donationsSlice";
 import financeReducer from "./slices/financeSlice";
+import historyReducer from "./slices/historySlice";
 import meetingsReducer from "./slices/meetingsSlice";
 import membersReducer from "./slices/membersSlice";
 import settingsReducer from "./slices/settingsSlice";
@@ -15,6 +18,9 @@ import uiReducer from "./slices/uiSlice";
 export const store = configureStore({
   reducer: {
     ui: uiReducer,
+    auth: authReducer,
+    admin: adminReducer,
+    history: historyReducer,
     settings: settingsReducer,
     committee: committeeReducer,
     members: membersReducer,

@@ -11,16 +11,28 @@ import {
   CreditCard,
   Crown,
   Download,
+  History,
   Scale,
+  ShieldCheck,
   TrendingUp,
   UserPlus,
   Users,
   Wallet,
 } from "lucide-react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { exportToCsv } from "../lib/exportCsv";
 import { selectDashboardMetrics } from "../store/selectors/dashboardSelectors";
+import {
+  selectAdminSaving,
+  selectAdminUsers,
+  updateUserAccessInDb,
+} from "../store/slices/adminSlice";
+import {
+  selectIsAdminOrPresident,
+  selectIsPresident,
+} from "../store/slices/authSlice";
+import { selectHistory } from "../store/slices/historySlice";
 import { selectLastUpdated } from "../store/slices/uiSlice";
 
 const formatCurrency = (amount) =>
@@ -197,8 +209,20 @@ function MonthlyDonationChart({ data, chartMax }) {
 }
 
 export default function Dashboard() {
+  const dispatch = useDispatch();
   const metrics = useSelector(selectDashboardMetrics);
   const lastUpdated = useSelector(selectLastUpdated);
+  const isPresident = useSelector(selectIsPresident);
+  const isAdminOrPresident = useSelector(selectIsAdminOrPresident);
+  const adminUsers = useSelector(selectAdminUsers);
+  const adminSaving = useSelector(selectAdminSaving);
+  const historyItems = useSelector(selectHistory);
+
+  const manageableUsers = adminUsers.filter((u) => u.role !== "president");
+  const pendingAccessUsers = manageableUsers.filter((u) => !u.dashboardAccess);
+  const activeAdminCount = adminUsers.filter((u) => u.role === "admin").length;
+  const activeAccessCount = adminUsers.filter((u) => u.dashboardAccess).length;
+  const recentHistory = historyItems.slice(0, 5);
 
   const topStats = [
     {
@@ -466,6 +490,204 @@ export default function Dashboard() {
         {statusCards.map((card) => (
           <StatusCard key={card.title} {...card} />
         ))}
+      </section>
+
+      <section
+        className={`grid grid-cols-1 gap-3.5 ${
+          isAdminOrPresident ? "lg:grid-cols-2" : ""
+        }`}
+      >
+        {isAdminOrPresident && (
+          <div className="rounded-xl border border-gray-200/80 bg-white p-4 dark:border-slate-800 dark:bg-[#0d1f30]">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <ShieldCheck
+                  className="h-4 w-4 text-violet-600 dark:text-violet-400"
+                  strokeWidth={2}
+                />
+                <h2 className="text-sm font-semibold text-gray-900 dark:text-slate-100">
+                  Admin &amp; Dashboard Access Control
+                </h2>
+              </div>
+
+              <Link
+                to="/admin-access"
+                className="inline-flex items-center gap-1 text-xs font-medium text-sky-600 hover:underline dark:text-sky-400"
+              >
+                <span>Manage All</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            <div className="mb-3 grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-lg bg-gray-50 px-2.5 py-2 dark:bg-[#091723]">
+                <p className="text-base font-semibold text-gray-900 dark:text-white">
+                  {activeAdminCount}
+                </p>
+                <p className="text-[11px] text-gray-500 dark:text-slate-400">
+                  Admins
+                </p>
+              </div>
+              <div className="rounded-lg bg-gray-50 px-2.5 py-2 dark:bg-[#091723]">
+                <p className="text-base font-semibold text-emerald-600 dark:text-emerald-400">
+                  {activeAccessCount}
+                </p>
+                <p className="text-[11px] text-gray-500 dark:text-slate-400">
+                  Active Access
+                </p>
+              </div>
+              <div className="rounded-lg bg-gray-50 px-2.5 py-2 dark:bg-[#091723]">
+                <p className="text-base font-semibold text-amber-600 dark:text-amber-400">
+                  {pendingAccessUsers.length}
+                </p>
+                <p className="text-[11px] text-gray-500 dark:text-slate-400">
+                  Pending
+                </p>
+              </div>
+            </div>
+
+            {manageableUsers.length === 0 ? (
+              <p className="text-xs text-gray-500 dark:text-slate-400">
+                No other Google accounts have signed in yet. You can also
+                pre-authorize emails in{" "}
+                <Link
+                  to="/admin-access"
+                  className="font-medium text-sky-600 hover:underline dark:text-sky-400"
+                >
+                  Admin Access
+                </Link>
+                .
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {manageableUsers.slice(0, 4).map((u) => {
+                  const canEditRole = isPresident;
+                  const canEditAccess = isPresident || u.role === "member";
+                  return (
+                    <div
+                      key={u.id}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gray-100 bg-gray-50/60 px-3 py-2 text-xs dark:border-slate-800 dark:bg-[#091723]"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-medium text-gray-900 dark:text-slate-100">
+                          {u.fullName || u.email}
+                        </p>
+                        <p className="truncate text-[11px] text-gray-500 dark:text-slate-400">
+                          {u.email}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
+                        {canEditRole ? (
+                          <button
+                            type="button"
+                            disabled={adminSaving}
+                            onClick={() =>
+                              dispatch(
+                                updateUserAccessInDb({
+                                  userId: u.id,
+                                  role: u.role === "admin" ? "member" : "admin",
+                                  dashboardAccess:
+                                    u.role === "admin" ? u.dashboardAccess : true,
+                                  targetUser: u,
+                                })
+                              )
+                            }
+                            className={`rounded border px-2 py-1 text-[11px] font-medium transition-colors disabled:opacity-50 ${
+                              u.role === "admin"
+                                ? "border-violet-200 bg-violet-50 text-violet-700 hover:bg-violet-100 dark:border-violet-500/30 dark:bg-violet-500/15 dark:text-violet-300"
+                                : "border-gray-200 bg-white text-gray-700 hover:bg-gray-100 dark:border-slate-700 dark:bg-[#0d1f30] dark:text-slate-200"
+                            }`}
+                          >
+                            {u.role === "admin" ? "Admin" : "Make Admin"}
+                          </button>
+                        ) : (
+                          <span className="rounded border border-gray-200 px-2 py-1 text-[11px] text-gray-500 dark:border-slate-700 dark:text-slate-400">
+                            {u.role === "admin" ? "Admin" : "Member"}
+                          </span>
+                        )}
+
+                        {canEditAccess && (
+                          <button
+                            type="button"
+                            disabled={adminSaving}
+                            onClick={() =>
+                              dispatch(
+                                updateUserAccessInDb({
+                                  userId: u.id,
+                                  role: u.role,
+                                  dashboardAccess: !u.dashboardAccess,
+                                  targetUser: u,
+                                })
+                              )
+                            }
+                            className={`rounded px-2 py-1 text-[11px] font-medium transition-colors disabled:opacity-50 ${
+                              u.dashboardAccess
+                                ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                                : "border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300"
+                            }`}
+                          >
+                            {u.dashboardAccess ? "Access ON" : "Grant Access"}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="rounded-xl border border-gray-200/80 bg-white p-4 dark:border-slate-800 dark:bg-[#0d1f30]">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <History
+                className="h-4 w-4 text-sky-600 dark:text-sky-400"
+                strokeWidth={2}
+              />
+              <h2 className="text-sm font-semibold text-gray-900 dark:text-slate-100">
+                Recent Change History
+              </h2>
+            </div>
+
+            <Link
+              to="/history"
+              className="inline-flex items-center gap-1 text-xs font-medium text-sky-600 hover:underline dark:text-sky-400"
+            >
+              <span>View All</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          {recentHistory.length === 0 ? (
+            <p className="text-xs text-gray-500 dark:text-slate-400">
+              No changes recorded yet. Updates made by any user will appear
+              here.
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {recentHistory.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-start justify-between gap-3 rounded-lg border border-gray-100 bg-gray-50/60 px-3 py-2 text-xs dark:border-slate-800 dark:bg-[#091723]"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-medium text-gray-900 dark:text-slate-100">
+                      {item.summary}
+                    </p>
+                    <p className="mt-0.5 truncate text-[11px] text-gray-500 dark:text-slate-400">
+                      by {item.userName}
+                    </p>
+                  </div>
+                  <span className="shrink-0 text-[11px] text-gray-400 dark:text-slate-500">
+                    {formatLastUpdated(item.createdAt)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </section>
     </div>
   );

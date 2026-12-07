@@ -1,7 +1,8 @@
-import { X } from "lucide-react";
+import { ExternalLink, X } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { navItems } from "../constants/navItems";
+import { selectIsAdminOrPresident } from "../store/slices/authSlice";
 import { selectClubSettings } from "../store/slices/settingsSlice";
 import { closeSidebar, selectSidebarOpen } from "../store/slices/uiSlice";
 
@@ -9,6 +10,11 @@ export default function Sidebar() {
   const dispatch = useDispatch();
   const isOpen = useSelector(selectSidebarOpen);
   const settings = useSelector(selectClubSettings);
+  const isAdminOrPresident = useSelector(selectIsAdminOrPresident);
+
+  const visibleNavItems = navItems.filter(
+    (item) => !item.adminOnly || isAdminOrPresident
+  );
 
   const handleClose = () => dispatch(closeSidebar());
 
@@ -28,7 +34,11 @@ export default function Sidebar() {
         }`}
       >
         <div className="flex h-14 items-center justify-between border-b border-gray-200 px-4 dark:border-slate-800">
-          <span className="flex items-center gap-3 text-lg font-semibold text-gray-900 dark:text-slate-100">
+          <Link
+            to="/dashboard"
+            onClick={handleClose}
+            className="flex items-center gap-3 text-lg font-semibold text-gray-900 dark:text-slate-100"
+          >
             <img
               className="h-9 w-9 rounded-full object-cover"
               src="/logo.jpg"
@@ -42,7 +52,7 @@ export default function Sidebar() {
                 {settings.tagline}
               </h6>
             </div>
-          </span>
+          </Link>
 
           <button
             type="button"
@@ -56,11 +66,11 @@ export default function Sidebar() {
 
         <nav className="flex-1 overflow-y-auto p-3">
           <ul className="space-y-1">
-            {navItems.map(({ label, path }) => (
+            {visibleNavItems.map(({ label, path }) => (
               <li key={path}>
                 <NavLink
                   to={path}
-                  end={path === "/"}
+                  end={path === "/dashboard"}
                   onClick={handleClose}
                   className={({ isActive }) =>
                     `block rounded-md px-3 py-2 text-sm font-medium transition-colors ${
@@ -76,6 +86,17 @@ export default function Sidebar() {
             ))}
           </ul>
         </nav>
+
+        <div className="border-t border-gray-200 p-3 dark:border-slate-800">
+          <Link
+            to="/"
+            onClick={handleClose}
+            className="flex items-center justify-between rounded-md px-3 py-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+          >
+            <span>Public Landing Page</span>
+            <ExternalLink className="h-3.5 w-3.5" />
+          </Link>
+        </div>
       </aside>
     </>
   );

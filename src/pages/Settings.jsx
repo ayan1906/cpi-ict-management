@@ -16,12 +16,15 @@ import { exportToCsv } from "../lib/exportCsv";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import { selectDashboardMetrics } from "../store/selectors/dashboardSelectors";
 import { fetchActivities } from "../store/slices/activitiesSlice";
+import { fetchAdminUsers } from "../store/slices/adminSlice";
 import { fetchAttendance } from "../store/slices/attendanceSlice";
+import { selectIsAdminOrPresident } from "../store/slices/authSlice";
 import { fetchCommitteeMembers } from "../store/slices/committeeSlice";
 import { fetchCourseFees } from "../store/slices/courseFeesSlice";
 import { fetchCourses } from "../store/slices/coursesSlice";
 import { fetchDonors } from "../store/slices/donationsSlice";
 import { fetchFinance } from "../store/slices/financeSlice";
+import { fetchHistory } from "../store/slices/historySlice";
 import { fetchMeetings } from "../store/slices/meetingsSlice";
 import { fetchMembers } from "../store/slices/membersSlice";
 import {
@@ -172,6 +175,7 @@ export default function Settings() {
   const error = useSelector(selectSettingsError);
   const theme = useSelector(selectTheme);
   const metrics = useSelector(selectDashboardMetrics);
+  const isAdminOrPresident = useSelector(selectIsAdminOrPresident);
 
   const [syncingAll, setSyncingAll] = useState(false);
   const [syncFeedback, setSyncFeedback] = useState("");
@@ -190,7 +194,7 @@ export default function Settings() {
     setSyncingAll(true);
     setSyncFeedback("");
     try {
-      await Promise.all([
+      const requests = [
         dispatch(fetchDonors()),
         dispatch(fetchCommitteeMembers()),
         dispatch(fetchMembers()),
@@ -202,7 +206,12 @@ export default function Settings() {
         dispatch(fetchAttendance()),
         dispatch(fetchFinance()),
         dispatch(fetchSettings()),
-      ]);
+        dispatch(fetchHistory()),
+      ];
+      if (isAdminOrPresident) {
+        requests.push(dispatch(fetchAdminUsers()));
+      }
+      await Promise.all(requests);
       setSyncFeedback("All tables synced from Supabase.");
     } finally {
       setSyncingAll(false);
