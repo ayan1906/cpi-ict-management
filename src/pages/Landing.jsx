@@ -348,10 +348,8 @@ export default function Landing() {
                 variants={fadeUpItem}
                 className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300"
               >
-                <span>{settings.campus}</span>
-                {settings.session ? (
-                  <span>&middot; {settings.session}</span>
-                ) : null}
+                <span>{settings.clubName}</span>
+                2018
               </motion.div>
 
               <motion.h1
