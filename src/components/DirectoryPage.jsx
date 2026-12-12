@@ -66,6 +66,7 @@ export default function DirectoryPage({
   addButtonLabel,
   designationLabel = "Designation",
   designationPlaceholder = "e.g. President",
+  designationSuggestions = [],
   extraFieldLabel,
   extraFieldKey,
   extraFieldPlaceholder,
@@ -686,6 +687,11 @@ export default function DirectoryPage({
                   <input
                     type="text"
                     required
+                    list={
+                      designationSuggestions.length > 0
+                        ? "directory-designation-options"
+                        : undefined
+                    }
                     value={form.designation}
                     onChange={(e) =>
                       setForm((prev) => ({
@@ -696,6 +702,13 @@ export default function DirectoryPage({
                     placeholder={designationPlaceholder}
                     className={inputClass}
                   />
+                  {designationSuggestions.length > 0 && (
+                    <datalist id="directory-designation-options">
+                      {designationSuggestions.map((role) => (
+                        <option key={role} value={role} />
+                      ))}
+                    </datalist>
+                  )}
                 </div>
               </div>
 

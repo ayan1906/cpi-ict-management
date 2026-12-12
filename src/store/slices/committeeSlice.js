@@ -8,6 +8,61 @@ import {
 
 const TABLE = "committee_members";
 
+const normalizeRole = (role) =>
+  String(role || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[-_]+/g, " ")
+    .replace(/\s+/g, " ");
+
+const COMMITTEE_ROLE_RULES = [
+  { rank: 0, match: (r) => /\bmentors?\b/.test(r) },
+  { rank: 2, match: (r) => /\bvice president\b|\bvp\b/.test(r) },
+  { rank: 1, match: (r) => /\bpresident\b/.test(r) },
+  { rank: 3, match: (r) => /\bgeneral secretary\b|\bgs\b/.test(r) },
+  { rank: 4, match: (r) => /\btreasurer\b/.test(r) },
+  {
+    rank: 5,
+    match: (r) => /\bcourse\s*in\s*charge\b|\bcourse incharge\b/.test(r),
+  },
+  { rank: 6, match: (r) => /\bvolunteer head\b|\bhead of volunteers?\b/.test(r) },
+  { rank: 7, match: (r) => /\bgraphics?\s*design(er)?\b/.test(r) },
+  { rank: 8, match: (r) => /\bvolunteers?\b/.test(r) },
+];
+
+const getCommitteeRoleRank = (designation) => {
+  const normalized = normalizeRole(designation);
+  for (const rule of COMMITTEE_ROLE_RULES) {
+    if (rule.match(normalized)) return rule.rank;
+  }
+  return 99;
+};
+
+const sortCommitteeItems = (items) =>
+  [...items].sort((a, b) => {
+    const rankA = getCommitteeRoleRank(a.designation);
+    const rankB = getCommitteeRoleRank(b.designation);
+    if (rankA !== rankB) return rankA - rankB;
+
+    if (rankA === 99) {
+      const roleCmp = String(a.designation || "").localeCompare(
+        String(b.designation || ""),
+        undefined,
+        { sensitivity: "base" }
+      );
+      if (roleCmp !== 0) return roleCmp;
+    }
+
+    const nameCmp = String(a.name || "").localeCompare(
+      String(b.name || ""),
+      undefined,
+      { sensitivity: "base" }
+    );
+    if (nameCmp !== 0) return nameCmp;
+
+    return String(a.createdAt || "").localeCompare(String(b.createdAt || ""));
+  });
+
 const mapRow = (row) => ({
   id: row.id,
   name: row.name ?? "",
@@ -101,7 +156,7 @@ const committeeSlice = createSlice({
       })
       .addCase(fetchCommitteeMembers.fulfilled, (state, action) => {
         state.status = "succeeded";
-        state.items = action.payload;
+        state.items = sortCommitteeItems(action.payload);
       })
       .addCase(fetchCommitteeMembers.rejected, (state, action) => {
         state.status = "failed";
@@ -114,7 +169,7 @@ const committeeSlice = createSlice({
       .addCase(createCommitteeMember.fulfilled, (state, action) => {
         state.saving = false;
         if (!state.items.some((item) => item.id === action.payload.id)) {
-          state.items.unshift(action.payload);
+          state.items = sortCommitteeItems([...state.items, action.payload]);
         }
       })
       .addCase(createCommitteeMember.rejected, (state, action) => {
@@ -130,7 +185,11 @@ const committeeSlice = createSlice({
         const idx = state.items.findIndex(
           (item) => item.id === action.payload.id
         );
-        if (idx !== -1) state.items[idx] = action.payload;
+        if (idx !== -1) {
+          const next = [...state.items];
+          next[idx] = action.payload;
+          state.items = sortCommitteeItems(next);
+        }
       })
       .addCase(editCommitteeMember.rejected, (state, action) => {
         state.saving = false;

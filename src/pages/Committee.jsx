@@ -11,6 +11,18 @@ import {
   selectCommitteeStatus,
 } from "../store/slices/committeeSlice";
 
+const COMMITTEE_DESIGNATIONS = [
+  "Mentor",
+  "President",
+  "Vice President",
+  "General Secretary",
+  "Treasurer",
+  "Course Incharge",
+  "Volunteer Head",
+  "Graphics Designer",
+  "Volunteer",
+];
+
 export default function Committee() {
   const dispatch = useDispatch();
   const items = useSelector(selectCommitteeMembers);
@@ -26,7 +38,8 @@ export default function Committee() {
       countLabel="Members"
       addButtonLabel="Add Committee"
       designationLabel="Designation"
-      designationPlaceholder="e.g. President, Vice President"
+      designationPlaceholder="e.g. Mentor, President, Vice President"
+      designationSuggestions={COMMITTEE_DESIGNATIONS}
       extraFieldLabel="Session (optional)"
       extraFieldKey="session"
       extraFieldPlaceholder="e.g. 2025-2026"
