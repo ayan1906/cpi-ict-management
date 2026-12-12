@@ -368,10 +368,11 @@ export default function Landing() {
                 variants={fadeUpItem}
                 className="mt-4 max-w-2xl text-base leading-relaxed text-gray-600 dark:text-slate-300"
               >
-                The official student technology community of Chattogram
-                Polytechnic Institute. We host practical workshops, training
+                The official student technology community of CPI
+                Management and technology Institute. We host practical workshops, training
                 courses, coding sessions, and collaborative campus projects while
                 keeping club operations transparent and organized.
+              
               </motion.p>
 
               <motion.div
