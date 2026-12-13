@@ -19,13 +19,13 @@ export default function NotFound() {
             to="/"
             className="rounded-lg border border-gray-200 bg-white px-4 py-2 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-100 dark:border-slate-700 dark:bg-[#0d1f30] dark:text-slate-200 dark:hover:bg-slate-800"
           >
-            Landing Page
+            Back to Home
           </Link>
           <Link
             to="/dashboard"
             className="rounded-lg bg-[#010737] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#020c54]"
           >
-            President&apos;s Dashboard
+            Dashboard
           </Link>
         </div>
       </motion.div>

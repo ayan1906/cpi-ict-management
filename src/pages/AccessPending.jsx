@@ -89,7 +89,7 @@ export default function AccessPending() {
               className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Landing Page</span>
+              <span>Back to Home</span>
             </Link>
 
             <button

@@ -270,7 +270,7 @@ export default function Login() {
             className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-600 hover:text-gray-900 dark:text-slate-300 dark:hover:text-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back to Landing Page</span>
+            <span>Back to Home Page</span>
           </Link>
         </div>
       </motion.div>

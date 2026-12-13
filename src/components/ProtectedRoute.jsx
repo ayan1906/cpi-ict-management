@@ -51,7 +51,7 @@ export default function ProtectedRoute({ requireAdmin = false }) {
           to="/dashboard"
           className="mt-4 inline-flex items-center rounded-lg bg-[#010737] px-4 py-2 text-xs font-medium text-white hover:bg-[#020c54]"
         >
-          Back to President&apos;s Dashboard
+          Back to Dashboard
         </Link>
       </div>
     );

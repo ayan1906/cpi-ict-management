@@ -376,7 +376,7 @@ export default function Dashboard() {
             CPI ICT CLUB
           </p>
           <h1 className="mt-0.5 text-xl font-semibold tracking-tight text-gray-900 sm:text-2xl dark:text-slate-100">
-            President&apos;s Dashboard
+            Dashboard
           </h1>
           <p className="mt-0.5 text-xs text-gray-500 sm:text-sm dark:text-slate-400">
             Live summary of club activities and overall progress.

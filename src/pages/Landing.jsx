@@ -79,7 +79,7 @@ const programs = [
 const managementHighlights = [
   {
     icon: LayoutDashboard,
-    title: "Main President Dashboard",
+    title: "Main Club Dashboard",
     description:
       "A unified command center for tracking members, activities, tasks, donations, and club finances in real time.",
   },
@@ -298,7 +298,7 @@ export default function Landing() {
                   className="inline-flex items-center gap-2 rounded-lg bg-[#010737] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#020c54] dark:border dark:border-slate-700"
                 >
                   <span>
-                    {hasAccess ? "President's Dashboard" : "Access Status"}
+                    {hasAccess ? "Dashboard" : "Access Status"}
                   </span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
@@ -349,7 +349,7 @@ export default function Landing() {
                 className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300"
               >
                 <span>{settings.clubName}</span>
-                2026-2027
+                2018
               </motion.div>
 
               <motion.h1
@@ -366,11 +366,7 @@ export default function Landing() {
                 variants={fadeUpItem}
                 className="mt-4 max-w-2xl text-base leading-relaxed text-gray-600 dark:text-slate-300"
               >
-                The official student technology community of CPI
-                Management and technology Institute. We host practical workshops, training
-                courses, coding sessions, and collaborative campus projects while
-                keeping club operations transparent and organized.
-              
+                Welcome to Official CPI ICT Club Committee Portal (CPI Management and Technology Institute) — centralizing committee roles, workshops, club finances, and full audit logs.
               </motion.p>
 
               <motion.div
@@ -385,7 +381,7 @@ export default function Landing() {
                     <LayoutDashboard className="h-4 w-4" />
                     <span>
                       {hasAccess
-                        ? "Open President's Dashboard"
+                        ? "Open Dashboard"
                         : "Check Dashboard Access"}
                     </span>
                     <ArrowRight className="h-4 w-4" />
@@ -455,7 +451,7 @@ export default function Landing() {
                       {settings.clubName} Portal
                     </h2>
                     <p className="text-xs text-gray-500 dark:text-slate-400">
-                      {settings.tagline} &middot; Email Auth via Supabase
+                      {settings.tagline} &middot;
                     </p>
                   </div>
                 </div>
@@ -667,7 +663,7 @@ export default function Landing() {
                 Administration &amp; Transparency
               </p>
               <h2 className="mt-1 text-2xl font-bold text-gray-900 dark:text-white">
-                One Main President Dashboard
+                One Main Club Dashboard
               </h2>
               <p className="mt-2 text-sm text-gray-600 dark:text-slate-300">
                 Sign in with your email and password. Once approved by the Main

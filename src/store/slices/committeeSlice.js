@@ -20,7 +20,6 @@ const COMMITTEE_ROLE_RULES = [
   { rank: 2, match: (r) => /\bvice president\b|\bvp\b/.test(r) },
   { rank: 1, match: (r) => /\bpresident\b/.test(r) },
   { rank: 3, match: (r) => /\bsecretary\b|\bgs\b/.test(r) },
-
   { rank: 4, match: (r) => /\btreasurer\b/.test(r) },
   {
     rank: 5,
