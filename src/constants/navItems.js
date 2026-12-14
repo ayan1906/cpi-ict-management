@@ -1,6 +1,6 @@
 export const navItems = [
   {
-    label: "President Dashboard",
+    label: "Dashboard",
     path: "/dashboard",
     keywords: ["home", "overview", "stats", "president", "admin"],
   },
