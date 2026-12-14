@@ -18,7 +18,13 @@ import { useDispatch, useSelector } from "react-redux";
 import AnimatedModal from "../components/AnimatedModal";
 import ScrollReveal from "../components/ScrollReveal";
 import { exportToCsv } from "../lib/exportCsv";
+import {
+  collectDirectoryEntries,
+  findDirectoryIdForAssignee,
+} from "../lib/memberDirectory";
 import { selectIsAdminOrPresident } from "../store/slices/authSlice";
+import { selectCommitteeMembers } from "../store/slices/committeeSlice";
+import { selectMembers } from "../store/slices/membersSlice";
 import {
   clearTasksError,
   createTask,
@@ -88,6 +94,9 @@ export default function Tasks() {
   const saving = useSelector(selectTasksSaving);
   const error = useSelector(selectTasksError);
   const canManage = useSelector(selectIsAdminOrPresident);
+  const committeeMembers = useSelector(selectCommitteeMembers);
+  const members = useSelector(selectMembers);
+  const directoryEntries = collectDirectoryEntries(committeeMembers, members);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
@@ -365,7 +374,12 @@ export default function Tasks() {
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-3 p-3.5">
-              {visibleItems.map((task, idx) => (
+              {visibleItems.map((task, idx) => {
+                const assignedId = findDirectoryIdForAssignee(
+                  task.assignedTo,
+                  directoryEntries
+                );
+                return (
                 <article
                   key={task.id}
                   className="rounded-xl border border-gray-200/80 bg-gray-50/60 p-4 dark:border-slate-800 dark:bg-[#091723]"
@@ -397,11 +411,18 @@ export default function Tasks() {
                   </div>
 
                   <div className="mt-3 space-y-1.5 border-t border-gray-200/70 pt-3 text-xs text-gray-600 dark:border-slate-800 dark:text-slate-300">
-                    <div className="flex items-center gap-2">
-                      <User className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                      <span className="truncate">
-                        Assigned To: {task.assignedTo || "-"}
-                      </span>
+                    <div className="flex items-start gap-2">
+                      <User className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                      <div className="min-w-0">
+                        <p className="truncate">
+                          Assigned To: {task.assignedTo || "-"}
+                        </p>
+                        {assignedId && (
+                          <p className="font-mono text-[11px] text-gray-500 dark:text-slate-400">
+                            ID: {assignedId}
+                          </p>
+                        )}
+                      </div>
                     </div>
                     <div className="flex items-center gap-2">
                       <Calendar className="h-3.5 w-3.5 shrink-0 text-sky-600 dark:text-sky-400" />
@@ -447,7 +468,8 @@ export default function Tasks() {
                     </div>
                   )}
                 </article>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
@@ -496,7 +518,12 @@ export default function Tasks() {
                   </td>
                 </tr>
               ) : (
-                visibleItems.map((task, idx) => (
+                visibleItems.map((task, idx) => {
+                  const assignedId = findDirectoryIdForAssignee(
+                    task.assignedTo,
+                    directoryEntries
+                  );
+                  return (
                   <tr
                     key={task.id}
                     className="transition-colors hover:bg-gray-50/70 dark:hover:bg-slate-800/30"
@@ -515,7 +542,14 @@ export default function Tasks() {
                       )}
                     </td>
                     <td className="px-4 py-3 text-gray-700 dark:text-slate-200">
-                      {task.assignedTo || "-"}
+                      <p className="font-medium text-gray-800 dark:text-slate-200">
+                        {task.assignedTo || "-"}
+                      </p>
+                      {assignedId && (
+                        <p className="font-mono text-[11px] text-gray-500 dark:text-slate-400">
+                          ID: {assignedId}
+                        </p>
+                      )}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-gray-600 dark:text-slate-300">
                       {formatDate(task.taskDate)}
@@ -569,7 +603,8 @@ export default function Tasks() {
                       </td>
                     )}
                   </tr>
-                ))
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -661,6 +696,7 @@ export default function Tasks() {
                   </label>
                   <input
                     type="text"
+                    list="task-assignee-options"
                     value={form.assignedTo}
                     onChange={(e) =>
                       setForm((prev) => ({
@@ -671,6 +707,17 @@ export default function Tasks() {
                     placeholder="e.g. Rafid Hasan"
                     className={inputClass}
                   />
+                  <datalist id="task-assignee-options">
+                    {directoryEntries
+                      .filter((entry) => entry.name)
+                      .map((entry) => (
+                        <option key={`${entry.group}-${entry.id}`} value={entry.name}>
+                          {[entry.designation, entry.clubId ? `ID: ${entry.clubId}` : ""]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </option>
+                      ))}
+                  </datalist>
                 </div>
               </div>
 

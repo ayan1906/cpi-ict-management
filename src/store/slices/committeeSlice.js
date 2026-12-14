@@ -66,6 +66,7 @@ const sortCommitteeItems = (items) =>
 const mapRow = (row) => ({
   id: row.id,
   name: row.name ?? "",
+  memberId: row.member_id ?? "",
   designation: row.role ?? "Member",
   email: row.email ?? "",
   phone: row.phone ?? "",
@@ -78,6 +79,7 @@ const mapRow = (row) => ({
 
 const toDbPayload = (member) => ({
   name: String(member.name || "").trim(),
+  member_id: String(member.memberId || "").trim(),
   role: String(member.designation || member.role || "Member").trim(),
   email: String(member.email || "").trim(),
   phone: String(member.phone || "").trim(),

@@ -17,7 +17,15 @@ import {
 } from "lucide-react";
 import { useSelector } from "react-redux";
 import { exportToCsv } from "../lib/exportCsv";
+import {
+  collectDirectoryEntries,
+  generateUniqueSixDigitId,
+  isValidSixDigitId,
+  sanitizeSixDigitInput,
+} from "../lib/memberDirectory";
 import { selectIsAdminOrPresident } from "../store/slices/authSlice";
+import { selectCommitteeMembers } from "../store/slices/committeeSlice";
+import { selectMembers } from "../store/slices/membersSlice";
 import AnimatedModal from "./AnimatedModal";
 import ScrollReveal from "./ScrollReveal";
 
@@ -67,6 +75,9 @@ export default function DirectoryPage({
   designationLabel = "Designation",
   designationPlaceholder = "e.g. President",
   designationSuggestions = [],
+  idFieldKey,
+  idFieldLabel = "ID (6-digit)",
+  idFieldPlaceholder = "e.g. 123456",
   extraFieldLabel,
   extraFieldKey,
   extraFieldPlaceholder,
@@ -80,6 +91,12 @@ export default function DirectoryPage({
   onDelete,
 }) {
   const canManage = useSelector(selectIsAdminOrPresident);
+  const allCommitteeMembers = useSelector(selectCommitteeMembers);
+  const allMembers = useSelector(selectMembers);
+  const allDirectoryEntries = collectDirectoryEntries(
+    allCommitteeMembers,
+    allMembers
+  );
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [visibleCount, setVisibleCount] = useState(PAGE_STEP);
@@ -88,6 +105,7 @@ export default function DirectoryPage({
   const [formError, setFormError] = useState("");
   const [form, setForm] = useState({
     name: "",
+    clubId: "",
     designation: "",
     email: "",
     phone: "",
@@ -109,6 +127,7 @@ export default function DirectoryPage({
 
     const haystack = [
       item.name,
+      idFieldKey ? item[idFieldKey] : "",
       item.designation,
       item.email,
       item.phone,
@@ -134,6 +153,7 @@ export default function DirectoryPage({
     onClearError?.();
     setForm({
       name: "",
+      clubId: idFieldKey ? generateUniqueSixDigitId(allDirectoryEntries) : "",
       designation: "",
       email: "",
       phone: "",
@@ -152,6 +172,7 @@ export default function DirectoryPage({
     onClearError?.();
     setForm({
       name: item.name || "",
+      clubId: idFieldKey ? item[idFieldKey] || "" : "",
       designation: item.designation || "",
       email: item.email || "",
       phone: item.phone || "",
@@ -175,6 +196,23 @@ export default function DirectoryPage({
     if (!form.name.trim()) return;
     setFormError("");
 
+    const trimmedId = String(form.clubId || "").trim();
+    if (idFieldKey) {
+      if (!isValidSixDigitId(trimmedId)) {
+        setFormError("ID must be exactly 6 digits (e.g. 123456).");
+        return;
+      }
+      const duplicate = allDirectoryEntries.find(
+        (entry) => entry.clubId === trimmedId && entry.id !== editingId
+      );
+      if (duplicate) {
+        setFormError(
+          `ID ${trimmedId} is already assigned to ${duplicate.name || "another member"}.`
+        );
+        return;
+      }
+    }
+
     const payload = {
       name: form.name,
       designation: form.designation,
@@ -183,6 +221,7 @@ export default function DirectoryPage({
       address: form.address,
       status: form.status,
       avatarUrl: form.avatarUrl,
+      ...(idFieldKey ? { [idFieldKey]: trimmedId } : {}),
       ...(extraFieldKey ? { [extraFieldKey]: form.extraValue } : {}),
     };
 
@@ -212,6 +251,7 @@ export default function DirectoryPage({
     const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
     const headers = [
       "Name",
+      ...(idFieldKey ? ["ID"] : []),
       designationLabel,
       "Email",
       "Phone",
@@ -221,6 +261,7 @@ export default function DirectoryPage({
     ];
     const rows = filteredItems.map((item) => [
       item.name,
+      ...(idFieldKey ? [item[idFieldKey] || ""] : []),
       item.designation,
       item.email,
       item.phone,
@@ -393,6 +434,11 @@ export default function DirectoryPage({
                           <p className="truncate text-sm font-semibold text-gray-900 dark:text-slate-100">
                             {item.name}
                           </p>
+                          {idFieldKey && item[idFieldKey] && (
+                            <p className="truncate font-mono text-[11px] text-gray-500 dark:text-slate-400">
+                              ID: {item[idFieldKey]}
+                            </p>
+                          )}
                           <p className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-gray-600 dark:text-slate-300">
                             <Briefcase className="h-3.5 w-3.5 shrink-0 text-sky-600 dark:text-sky-400" />
                             <span className="truncate">
@@ -535,6 +581,11 @@ export default function DirectoryPage({
                             <p className="truncate font-medium text-gray-900 dark:text-slate-100">
                               {item.name}
                             </p>
+                            {idFieldKey && item[idFieldKey] && (
+                              <p className="truncate font-mono text-[11px] text-gray-500 dark:text-slate-400">
+                                ID: {item[idFieldKey]}
+                              </p>
+                            )}
                             {extraFieldKey && item[extraFieldKey] && (
                               <p className="truncate text-[11px] text-gray-500 dark:text-slate-400">
                                 {item[extraFieldKey]}
@@ -778,6 +829,44 @@ export default function DirectoryPage({
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {idFieldKey && (
+                  <div>
+                    <div className="mb-1 flex items-center justify-between">
+                      <label className="block text-xs font-medium text-gray-600 dark:text-slate-300">
+                        {idFieldLabel}
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setForm((prev) => ({
+                            ...prev,
+                            clubId: generateUniqueSixDigitId(allDirectoryEntries),
+                          }))
+                        }
+                        className="text-[11px] font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                      >
+                        Auto
+                      </button>
+                    </div>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      required
+                      maxLength={6}
+                      pattern="\d{6}"
+                      value={form.clubId}
+                      onChange={(e) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          clubId: sanitizeSixDigitInput(e.target.value),
+                        }))
+                      }
+                      placeholder={idFieldPlaceholder}
+                      className={`${inputClass} font-mono`}
+                    />
+                  </div>
+                )}
+
                 {extraFieldKey && (
                   <div>
                     <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-slate-300">
@@ -798,7 +887,15 @@ export default function DirectoryPage({
                   </div>
                 )}
 
-                <div className={extraFieldKey ? "" : "sm:col-span-2"}>
+                <div
+                  className={
+                    idFieldKey && extraFieldKey
+                      ? "sm:col-span-2"
+                      : idFieldKey || extraFieldKey
+                        ? ""
+                        : "sm:col-span-2"
+                  }
+                >
                   <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-slate-300">
                     Photo URL (optional)
                   </label>

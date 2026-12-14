@@ -40,6 +40,9 @@ export default function Committee() {
       designationLabel="Designation"
       designationPlaceholder="e.g. Mentor, President, Vice President"
       designationSuggestions={COMMITTEE_DESIGNATIONS}
+      idFieldKey="memberId"
+      idFieldLabel="ID (6-digit)"
+      idFieldPlaceholder="e.g. 123456"
       extraFieldLabel="Session (optional)"
       extraFieldKey="session"
       extraFieldPlaceholder="e.g. 2025-2026"

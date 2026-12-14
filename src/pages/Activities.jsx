@@ -22,6 +22,10 @@ import AnimatedModal from "../components/AnimatedModal";
 import ScrollReveal from "../components/ScrollReveal";
 import { exportToCsv } from "../lib/exportCsv";
 import {
+  collectDirectoryEntries,
+  findDirectoryIdForAssignee,
+} from "../lib/memberDirectory";
+import {
   clearActivitiesError,
   createActivity,
   deleteActivity,
@@ -32,6 +36,8 @@ import {
   selectActivitiesStatus,
 } from "../store/slices/activitiesSlice";
 import { selectIsAdminOrPresident } from "../store/slices/authSlice";
+import { selectCommitteeMembers } from "../store/slices/committeeSlice";
+import { selectMembers } from "../store/slices/membersSlice";
 
 const PAGE_STEP = 10;
 
@@ -77,6 +83,9 @@ export default function Activities() {
   const saving = useSelector(selectActivitiesSaving);
   const error = useSelector(selectActivitiesError);
   const canManage = useSelector(selectIsAdminOrPresident);
+  const committeeMembers = useSelector(selectCommitteeMembers);
+  const members = useSelector(selectMembers);
+  const directoryEntries = collectDirectoryEntries(committeeMembers, members);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
@@ -355,7 +364,12 @@ export default function Activities() {
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-3 p-3.5">
-              {visibleItems.map((item, idx) => (
+              {visibleItems.map((item, idx) => {
+                const leadId = findDirectoryIdForAssignee(
+                  item.responsiblePerson,
+                  directoryEntries
+                );
+                return (
                 <article
                   key={item.id}
                   onClick={canManage ? () => openEditModal(item) : undefined}
@@ -403,11 +417,18 @@ export default function Activities() {
                         {formatDate(item.actualDate)}
                       </span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <User className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                      <span className="truncate">
-                        Lead: {item.responsiblePerson || "-"}
-                      </span>
+                    <div className="flex items-start gap-2">
+                      <User className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                      <div className="min-w-0">
+                        <p className="truncate">
+                          Lead: {item.responsiblePerson || "-"}
+                        </p>
+                        {leadId && (
+                          <p className="font-mono text-[11px] text-gray-500 dark:text-slate-400">
+                            ID: {leadId}
+                          </p>
+                        )}
+                      </div>
                     </div>
                   </div>
 
@@ -437,7 +458,8 @@ export default function Activities() {
                     </div>
                   )}
                 </article>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
@@ -487,7 +509,12 @@ export default function Activities() {
                   </td>
                 </tr>
               ) : (
-                visibleItems.map((item, idx) => (
+                visibleItems.map((item, idx) => {
+                  const leadId = findDirectoryIdForAssignee(
+                    item.responsiblePerson,
+                    directoryEntries
+                  );
+                  return (
                   <tr
                     key={item.id}
                     onClick={canManage ? () => openEditModal(item) : undefined}
@@ -518,7 +545,14 @@ export default function Activities() {
                       {formatDate(item.actualDate)}
                     </td>
                     <td className="px-4 py-3.5 text-gray-600 dark:text-slate-300">
-                      {item.responsiblePerson || "-"}
+                      <p className="font-medium text-gray-800 dark:text-slate-200">
+                        {item.responsiblePerson || "-"}
+                      </p>
+                      {leadId && (
+                        <p className="font-mono text-[11px] text-gray-500 dark:text-slate-400">
+                          ID: {leadId}
+                        </p>
+                      )}
                     </td>
                     <td className="px-4 py-3.5">
                       <span
@@ -559,7 +593,8 @@ export default function Activities() {
                       </td>
                     )}
                   </tr>
-                ))
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -704,6 +739,7 @@ export default function Activities() {
                   </label>
                   <input
                     type="text"
+                    list="activity-lead-options"
                     value={form.responsiblePerson}
                     onChange={(e) =>
                       setForm((prev) => ({
@@ -714,6 +750,17 @@ export default function Activities() {
                     placeholder="e.g. General Secretary"
                     className={inputClass}
                   />
+                  <datalist id="activity-lead-options">
+                    {directoryEntries
+                      .filter((entry) => entry.name)
+                      .map((entry) => (
+                        <option key={`${entry.group}-${entry.id}`} value={entry.name}>
+                          {[entry.designation, entry.clubId ? `ID: ${entry.clubId}` : ""]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </option>
+                      ))}
+                  </datalist>
                 </div>
 
                 <div>

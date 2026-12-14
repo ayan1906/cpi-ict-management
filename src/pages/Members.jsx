@@ -27,9 +27,9 @@ export default function Members() {
       addButtonLabel="Add Member"
       designationLabel="Designation"
       designationPlaceholder="e.g. General Member, Web Team"
-      extraFieldLabel="Student ID (optional)"
-      extraFieldKey="studentId"
-      extraFieldPlaceholder="e.g. 641234"
+      idFieldKey="studentId"
+      idFieldLabel="ID (6-digit)"
+      idFieldPlaceholder="e.g. 641234"
       items={items}
       status={status}
       saving={saving}

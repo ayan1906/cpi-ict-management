@@ -19,6 +19,7 @@ create index if not exists donors_month_idx on public.donors (month);
 create table if not exists public.committee_members (
   id uuid primary key default gen_random_uuid(),
   name text not null,
+  member_id text not null default '',
   role text not null default 'Member',
   email text not null default '',
   phone text not null default '',
@@ -29,6 +30,7 @@ create table if not exists public.committee_members (
   created_at timestamptz not null default now()
 );
 
+alter table public.committee_members add column if not exists member_id text not null default '';
 alter table public.committee_members add column if not exists address text not null default '';
 alter table public.committee_members add column if not exists status text not null default 'Active';
 alter table public.committee_members add column if not exists avatar_url text not null default '';
