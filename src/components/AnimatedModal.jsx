@@ -36,7 +36,7 @@ export default function AnimatedModal({
             animate="animate"
             exit="exit"
             onClick={(e) => e.stopPropagation()}
-            className={`w-full ${maxWidthClass} rounded-xl border border-gray-200 bg-white p-5 shadow-xl dark:border-slate-800 dark:bg-[#0d1f30]`}
+            className={`max-h-[90vh] w-full overflow-y-auto ${maxWidthClass} rounded-xl border border-gray-200 bg-white p-5 shadow-xl dark:border-slate-800 dark:bg-[#0d1f30]`}
           >
             {children}
           </motion.div>

@@ -1,5 +1,10 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import {
+  buildTaskNotification,
+  dispatchAndBroadcastNotification,
+  resolveActorNameFromState,
+} from "../../lib/clubNotifications";
+import {
   deleteTableRow,
   fetchTableRows,
   insertTableRow,
@@ -44,10 +49,16 @@ export const fetchTasks = createAsyncThunk(
 
 export const createTask = createAsyncThunk(
   "tasks/createTask",
-  async (task, { rejectWithValue }) => {
+  async (task, { dispatch, getState, rejectWithValue }) => {
     try {
       const row = await insertTableRow(TABLE, toDbPayload(task));
-      return mapRow(row);
+      const mapped = mapRow(row);
+      const actorName = resolveActorNameFromState(getState());
+      dispatchAndBroadcastNotification(
+        dispatch,
+        buildTaskNotification(mapped, actorName)
+      );
+      return mapped;
     } catch (err) {
       return rejectWithValue(err.message);
     }

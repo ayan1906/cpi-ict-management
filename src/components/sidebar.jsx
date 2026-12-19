@@ -1,4 +1,23 @@
-import { ExternalLink, X } from "lucide-react";
+import {
+  BookOpen,
+  Boxes,
+  CalendarDays,
+  CheckSquare,
+  ClipboardCheck,
+  ExternalLink,
+  GraduationCap,
+  HeartHandshake,
+  History,
+  LayoutDashboard,
+  Receipt,
+  Settings,
+  ShieldCheck,
+  Users,
+  UsersRound,
+  Video,
+  Wallet,
+  X,
+} from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, NavLink } from "react-router-dom";
@@ -6,6 +25,25 @@ import { navItems } from "../constants/navItems";
 import { selectIsAdminOrPresident } from "../store/slices/authSlice";
 import { selectClubSettings } from "../store/slices/settingsSlice";
 import { closeSidebar, selectSidebarOpen } from "../store/slices/uiSlice";
+
+const NAV_ICONS = {
+  "/dashboard": LayoutDashboard,
+  "/monthly-donation": HeartHandshake,
+  "/committee": ShieldCheck,
+  "/members": Users,
+  "/activities": CalendarDays,
+  "/tasks": CheckSquare,
+  "/meetings": Video,
+  "/finance": Wallet,
+  "/courses": BookOpen,
+  "/trainers": GraduationCap,
+  "/course-fees": Receipt,
+  "/assets": Boxes,
+  "/attendance": ClipboardCheck,
+  "/history": History,
+  "/admin-access": UsersRound,
+  "/settings": Settings,
+};
 
 export default function Sidebar() {
   const dispatch = useDispatch();
@@ -73,28 +111,32 @@ export default function Sidebar() {
 
         <nav className="flex-1 overflow-y-auto p-3">
           <ul className="space-y-1">
-            {visibleNavItems.map(({ label, path }) => (
-              <motion.li
-                key={path}
-                whileHover={{ x: 2 }}
-                transition={{ duration: 0.14 }}
-              >
-                <NavLink
-                  to={path}
-                  end={path === "/dashboard"}
-                  onClick={handleClose}
-                  className={({ isActive }) =>
-                    `block rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-                      isActive
-                        ? "bg-[#010737] text-white"
-                        : "text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
-                    }`
-                  }
+            {visibleNavItems.map(({ label, path }) => {
+              const Icon = NAV_ICONS[path];
+              return (
+                <motion.li
+                  key={path}
+                  whileHover={{ x: 2 }}
+                  transition={{ duration: 0.14 }}
                 >
-                  {label}
-                </NavLink>
-              </motion.li>
-            ))}
+                  <NavLink
+                    to={path}
+                    end={path === "/dashboard"}
+                    onClick={handleClose}
+                    className={({ isActive }) =>
+                      `flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                        isActive
+                          ? "bg-[#010737] text-white shadow-xs"
+                          : "text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                      }`
+                    }
+                  >
+                    {Icon && <Icon className="h-4 w-4 shrink-0 opacity-85" />}
+                    <span className="truncate">{label}</span>
+                  </NavLink>
+                </motion.li>
+              );
+            })}
           </ul>
         </nav>
 

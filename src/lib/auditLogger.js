@@ -97,6 +97,20 @@ export const ENTITY_META = {
     module: "Club Settings",
     getLabel: (row) => row?.club_name || "Club Profile",
   },
+  trainers: {
+    module: "Trainers",
+    getLabel: (row) =>
+      row?.name
+        ? `${row.name}${row.specialty ? ` (${row.specialty})` : ""}`
+        : "Trainer",
+  },
+  assets: {
+    module: "Assets",
+    getLabel: (row) =>
+      row?.name
+        ? `${row.name}${row.asset_code ? ` [${row.asset_code}]` : ""}`
+        : "Asset",
+  },
   user_profiles: {
     module: "Admin Access",
     getLabel: (row) => row?.full_name || row?.email || "User",

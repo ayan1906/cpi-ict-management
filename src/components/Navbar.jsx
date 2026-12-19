@@ -1,5 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { Home, LogOut, Menu, Moon, Search, Sun, X } from "lucide-react";
+import {
+  Banknote,
+  Bell,
+  CheckCheck,
+  ClipboardCheck,
+  Home,
+  LogOut,
+  Menu,
+  Moon,
+  Search,
+  Sun,
+  Trash2,
+  X,
+} from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -11,6 +24,13 @@ import {
   selectUserProfile,
   signOutUser,
 } from "../store/slices/authSlice";
+import {
+  clearNotificationFeed,
+  markAllNotificationsRead,
+  markNotificationRead,
+  selectNotificationFeed,
+  selectUnreadNotificationCount,
+} from "../store/slices/notificationsSlice";
 import {
   clearSearchQuery,
   openSidebar,
@@ -32,7 +52,11 @@ export default function Navbar() {
   const isAdminOrPresident = useSelector(selectIsAdminOrPresident);
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
   const searchContainerRef = useRef(null);
+  const notifContainerRef = useRef(null);
+  const notificationFeed = useSelector(selectNotificationFeed);
+  const unreadCount = useSelector(selectUnreadNotificationCount);
 
   const searchableItems = navItems.filter(
     (item) => !item.adminOnly || isAdminOrPresident
@@ -59,10 +83,33 @@ export default function Navbar() {
       ) {
         setDropdownOpen(false);
       }
+      if (
+        notifContainerRef.current &&
+        !notifContainerRef.current.contains(event.target)
+      ) {
+        setNotifOpen(false);
+      }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  const handleOpenNotification = (item) => {
+    dispatch(markNotificationRead(item.id));
+    setNotifOpen(false);
+    if (item.linkTo) {
+      navigate(item.linkTo);
+    }
+  };
+
+  const formatNotifTime = (iso) => {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "Just now";
+    return d.toLocaleTimeString("en-US", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
 
   const handleSelectPage = (path) => {
     navigate(path);
@@ -164,6 +211,148 @@ export default function Navbar() {
                   <p className="px-3 py-2.5 text-sm text-gray-500 dark:text-slate-400">
                     No matching pages found.
                   </p>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        <div ref={notifContainerRef} className="relative">
+          <button
+            type="button"
+            onClick={() => setNotifOpen((prev) => !prev)}
+            className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-700 transition-colors hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            aria-label="Notifications"
+            title="Live Notifications"
+          >
+            <Bell className="h-4 w-4" />
+            {unreadCount > 0 && (
+              <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white shadow-xs">
+                {unreadCount > 9 ? "9+" : unreadCount}
+              </span>
+            )}
+          </button>
+
+          <AnimatePresence>
+            {notifOpen && (
+              <motion.div
+                initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                transition={{ duration: 0.16, ease: EASE_SMOOTH }}
+                className="absolute right-0 mt-2 w-80 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl sm:w-96 dark:border-slate-700 dark:bg-[#0d1f30]"
+              >
+                <div className="flex items-center justify-between border-b border-gray-200/80 px-4 py-2.5 dark:border-slate-800">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-semibold text-gray-900 dark:text-slate-100">
+                      Notifications
+                    </span>
+                    {unreadCount > 0 && (
+                      <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-[10px] font-semibold text-sky-700 dark:text-sky-300">
+                        {unreadCount} new
+                      </span>
+                    )}
+                  </div>
+
+                  {notificationFeed.length > 0 && (
+                    <div className="flex items-center gap-2">
+                      {unreadCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => dispatch(markAllNotificationsRead())}
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-sky-600 hover:underline dark:text-sky-400"
+                        >
+                          <CheckCheck className="h-3 w-3" />
+                          <span>Read all</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => dispatch(clearNotificationFeed())}
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-gray-400 hover:text-rose-500 dark:text-slate-400 dark:hover:text-rose-400"
+                        title="Clear notifications"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {notificationFeed.length === 0 ? (
+                  <div className="px-4 py-8 text-center text-xs text-gray-500 dark:text-slate-400">
+                    No live alerts yet. New tasks and taka entries appear here in
+                    real time.
+                  </div>
+                ) : (
+                  <ul className="max-h-80 divide-y divide-gray-100 overflow-y-auto dark:divide-slate-800/80">
+                    {notificationFeed.map((item) => {
+                      const isMoney = item.kind === "money";
+                      return (
+                        <li key={item.id}>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenNotification(item)}
+                            className={`flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-gray-50 dark:hover:bg-slate-800/40 ${
+                              !item.read
+                                ? "bg-sky-50/40 dark:bg-sky-500/5"
+                                : ""
+                            }`}
+                          >
+                            <div
+                              className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white ${
+                                isMoney
+                                  ? "bg-emerald-600"
+                                  : "bg-[#010737] dark:bg-sky-600"
+                              }`}
+                            >
+                              {isMoney ? (
+                                <Banknote className="h-4 w-4" />
+                              ) : (
+                                <ClipboardCheck className="h-4 w-4" />
+                              )}
+                            </div>
+
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-2">
+                                <span
+                                  className={`text-[10px] font-semibold tracking-wide uppercase ${
+                                    isMoney
+                                      ? "text-emerald-600 dark:text-emerald-400"
+                                      : "text-indigo-600 dark:text-sky-400"
+                                  }`}
+                                >
+                                  {item.badge}
+                                </span>
+                                <span className="text-[10px] text-gray-400 dark:text-slate-500">
+                                  {formatNotifTime(item.createdAt)}
+                                </span>
+                              </div>
+                              <p className="mt-0.5 truncate text-xs font-semibold text-gray-900 dark:text-slate-100">
+                                {item.title}
+                              </p>
+                              {item.subtitle && (
+                                <p className="mt-0.5 truncate text-[11px] text-gray-500 dark:text-slate-400">
+                                  {item.subtitle}
+                                </p>
+                              )}
+                              {item.actorName && (
+                                <p className="mt-0.5 text-[10px] text-gray-400 dark:text-slate-500">
+                                  By {item.actorName}
+                                </p>
+                              )}
+                            </div>
+
+                            {!item.read && (
+                              <span
+                                className="mt-2 h-2 w-2 shrink-0 rounded-full bg-sky-500"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 )}
               </motion.div>
             )}

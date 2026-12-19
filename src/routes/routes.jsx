@@ -3,6 +3,7 @@ import ProtectedRoute from "../components/ProtectedRoute";
 import MainLayouts from "../layouts/MainLayouts";
 import Activities from "../pages/Activities";
 import AdminAccess from "../pages/AdminAccess";
+import Assets from "../pages/Assets";
 import Attendance from "../pages/Attendance";
 import Committee from "../pages/Committee";
 import CourseFees from "../pages/CourseFees";
@@ -18,6 +19,7 @@ import MonthlyDonation from "../pages/MonthlyDonation";
 import NotFound from "../pages/NotFound";
 import Settings from "../pages/Settings";
 import Tasks from "../pages/Tasks";
+import Trainers from "../pages/Trainers";
 
 const router = createBrowserRouter([
   { path: "/", element: <Landing /> },
@@ -37,7 +39,9 @@ const router = createBrowserRouter([
           { path: "/meetings", element: <Meetings /> },
           { path: "/finance", element: <Finance /> },
           { path: "/courses", element: <Courses /> },
+          { path: "/trainers", element: <Trainers /> },
           { path: "/course-fees", element: <CourseFees /> },
+          { path: "/assets", element: <Assets /> },
           { path: "/attendance", element: <Attendance /> },
           {
             element: <ProtectedRoute requireAdmin />,

@@ -187,6 +187,38 @@ create table if not exists public.club_settings (
   updated_at timestamptz not null default now()
 );
 
+-- 13. Trainers
+create table if not exists public.trainers (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  specialty text not null default '',
+  trainer_type text not null default 'Internal' check (trainer_type in ('Internal', 'Alumni', 'Guest', 'Industry')),
+  organization text not null default '',
+  email text not null default '',
+  phone text not null default '',
+  status text not null default 'Active' check (status in ('Active', 'On Leave', 'Inactive')),
+  avatar_url text not null default '',
+  bio text not null default '',
+  created_at timestamptz not null default now()
+);
+
+-- 14. Assets
+create table if not exists public.assets (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  asset_code text not null default '',
+  category text not null default 'Hardware',
+  quantity integer not null default 1 check (quantity >= 0),
+  unit_value numeric not null default 0 check (unit_value >= 0),
+  condition text not null default 'Good' check (condition in ('New', 'Good', 'Fair', 'Needs Repair', 'Damaged')),
+  status text not null default 'Available' check (status in ('Available', 'In Use', 'Maintenance', 'Retired')),
+  assigned_to text not null default '',
+  location text not null default '',
+  purchase_date date,
+  notes text not null default '',
+  created_at timestamptz not null default now()
+);
+
 -- Enable Row Level Security (RLS)
 alter table public.donors enable row level security;
 alter table public.committee_members enable row level security;
@@ -200,6 +232,8 @@ alter table public.courses enable row level security;
 alter table public.course_fees enable row level security;
 alter table public.attendance enable row level security;
 alter table public.club_settings enable row level security;
+alter table public.trainers enable row level security;
+alter table public.assets enable row level security;
 
 -- Open admin policies for initial setup (replace with auth.role() = 'authenticated' once login is added)
 do $$
@@ -218,7 +252,9 @@ begin
     'courses',
     'course_fees',
     'attendance',
-    'club_settings'
+    'club_settings',
+    'trainers',
+    'assets'
   ]
   loop
     execute format('drop policy if exists "Allow full access on %I" on public.%I', tbl, tbl);
@@ -247,7 +283,9 @@ begin
     'courses',
     'course_fees',
     'attendance',
-    'club_settings'
+    'club_settings',
+    'trainers',
+    'assets'
   ]
   loop
     if not exists (

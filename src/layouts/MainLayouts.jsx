@@ -4,6 +4,7 @@ import { useSelector } from "react-redux";
 import { Outlet, useLocation } from "react-router-dom";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
+import NotificationCenter from "../components/NotificationCenter";
 import ScrollProgressBar from "../components/ScrollProgressBar";
 import Sidebar from "../components/sidebar";
 import { useClubSupabaseSync } from "../hooks/useClubSupabaseSync";
@@ -26,12 +27,13 @@ export default function MainLayouts() {
   return (
     <div className="flex min-h-screen bg-gray-50 text-gray-900 transition-colors dark:bg-[#091723] dark:text-slate-100">
       <ScrollProgressBar />
+      <NotificationCenter />
       <Sidebar />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <Navbar />
 
-        <main className="flex-1 p-6">
+        <main className="flex-1 p-4 sm:p-6">
           {!isSupabaseConfigured && (
             <div className="mb-4 rounded-lg border border-amber-300/70 bg-amber-50 px-4 py-2.5 text-xs text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
               Supabase is not connected yet. Add{" "}

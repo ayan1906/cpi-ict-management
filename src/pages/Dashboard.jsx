@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   BarChart3,
+  Boxes,
   Calendar,
   CalendarClock,
   CalendarDays,
@@ -11,6 +12,7 @@ import {
   CreditCard,
   Crown,
   Download,
+  GraduationCap,
   History,
   Scale,
   ShieldCheck,
@@ -366,6 +368,26 @@ export default function Dashboard() {
       iconColor: "text-cyan-600 dark:text-cyan-400",
       to: "/activities",
     },
+    {
+      title: "Club Trainers",
+      subtitle:
+        metrics.trainersCount === 0
+          ? "No trainers added yet"
+          : `${metrics.activeTrainersCount} Active • ${metrics.trainersCount} Total`,
+      icon: GraduationCap,
+      iconColor: "text-indigo-600 dark:text-indigo-400",
+      to: "/trainers",
+    },
+    {
+      title: "Club Assets & Equipment",
+      subtitle:
+        metrics.assetsCount === 0
+          ? "No assets logged yet"
+          : `${metrics.assetsCount} Items • ${metrics.totalAssetsUnits} Units`,
+      icon: Boxes,
+      iconColor: "text-sky-600 dark:text-sky-400",
+      to: "/assets",
+    },
   ];
 
   return (
@@ -406,6 +428,10 @@ export default function Dashboard() {
                     ["Other Income (BDT)", metrics.incomeSources.otherIncome],
                     ["Overdue Tasks", metrics.overdueTasksCount],
                     ["Activities in Next 7 Days", metrics.upcomingActivitiesCount],
+                    ["Total Trainers", metrics.trainersCount],
+                    ["Active Trainers", metrics.activeTrainersCount],
+                    ["Club Asset Entries", metrics.assetsCount],
+                    ["Total Asset Units", metrics.totalAssetsUnits],
                   ]
                 )
               }

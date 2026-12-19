@@ -1,5 +1,10 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import {
+  buildIncomeNotification,
+  dispatchAndBroadcastNotification,
+  resolveActorNameFromState,
+} from "../../lib/clubNotifications";
+import {
   deleteTableRow,
   fetchTableRows,
   insertTableRow,
@@ -83,10 +88,18 @@ export const fetchFinance = createAsyncThunk(
 
 export const createIncomeInDb = createAsyncThunk(
   "finance/createIncomeInDb",
-  async (entry, { rejectWithValue }) => {
+  async (entry, { dispatch, getState, rejectWithValue }) => {
     try {
       const row = await insertTableRow(INCOME_TABLE, toIncomePayload(entry));
-      return mapIncomeRow(row);
+      const mapped = mapIncomeRow(row);
+      if (mapped.amount > 0) {
+        const actorName = resolveActorNameFromState(getState());
+        dispatchAndBroadcastNotification(
+          dispatch,
+          buildIncomeNotification(mapped, actorName)
+        );
+      }
+      return mapped;
     } catch (err) {
       return rejectWithValue(err.message);
     }

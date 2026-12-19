@@ -1,5 +1,10 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import {
+  buildCourseFeeNotification,
+  dispatchAndBroadcastNotification,
+  resolveActorNameFromState,
+} from "../../lib/clubNotifications";
+import {
   deleteTableRow,
   fetchTableRows,
   insertTableRow,
@@ -57,10 +62,18 @@ export const fetchCourseFees = createAsyncThunk(
 
 export const createCourseFee = createAsyncThunk(
   "courseFees/createCourseFee",
-  async (entry, { rejectWithValue }) => {
+  async (entry, { dispatch, getState, rejectWithValue }) => {
     try {
       const row = await insertTableRow(TABLE, toDbPayload(entry));
-      return mapRow(row);
+      const mapped = mapRow(row);
+      if (mapped.amountPaid > 0) {
+        const actorName = resolveActorNameFromState(getState());
+        dispatchAndBroadcastNotification(
+          dispatch,
+          buildCourseFeeNotification(mapped, actorName, mapped.amountPaid)
+        );
+      }
+      return mapped;
     } catch (err) {
       return rejectWithValue(err.message);
     }
@@ -69,10 +82,21 @@ export const createCourseFee = createAsyncThunk(
 
 export const editCourseFee = createAsyncThunk(
   "courseFees/editCourseFee",
-  async ({ id, ...entry }, { rejectWithValue }) => {
+  async ({ id, ...entry }, { dispatch, getState, rejectWithValue }) => {
     try {
+      const prevItem = getState()?.courseFees?.items?.find((i) => i.id === id);
+      const prevPaid = Number(prevItem?.amountPaid) || 0;
       const row = await updateTableRow(TABLE, id, toDbPayload(entry));
-      return mapRow(row);
+      const mapped = mapRow(row);
+      const delta = mapped.amountPaid - prevPaid;
+      if (delta > 0) {
+        const actorName = resolveActorNameFromState(getState());
+        dispatchAndBroadcastNotification(
+          dispatch,
+          buildCourseFeeNotification(mapped, actorName, delta)
+        );
+      }
+      return mapped;
     } catch (err) {
       return rejectWithValue(err.message);
     }

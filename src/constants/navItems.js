@@ -45,9 +45,19 @@ export const navItems = [
     keywords: ["classes", "training", "modules"],
   },
   {
+    label: "Trainers",
+    path: "/trainers",
+    keywords: ["instructors", "mentors", "teachers", "faculty", "courses"],
+  },
+  {
     label: "Course Fees",
     path: "/course-fees",
     keywords: ["payments", "tuition", "dues"],
+  },
+  {
+    label: "Assets",
+    path: "/assets",
+    keywords: ["inventory", "equipment", "hardware", "devices", "stock"],
   },
   {
     label: "Attendance",

@@ -192,42 +192,52 @@ export default function MonthlyDonation() {
           </p>
         </div>
 
-        {canManage && (
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              disabled={donors.length === 0}
-              onClick={() =>
-                exportToCsv(
-                  "cpi-ict-monthly-donors",
-                  ["Name", "Amount (BDT)", "Month", "Note"],
-                  donors.map((d) => [
-                    d.name,
-                    d.amount,
-                    formatMonthLabel(d.month),
-                    d.note,
-                  ])
-                )
-              }
-              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-[#0d1f30] dark:text-slate-200 dark:hover:bg-slate-800"
-            >
-              <Download
-                className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
-                strokeWidth={2}
-              />
-              <span>Export CSV</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={openAddModal}
-              className="inline-flex w-fit items-center gap-2 rounded-lg border border-transparent bg-[#010737] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#020c54] dark:border-slate-700/70"
-            >
-              <Plus className="h-4 w-4" strokeWidth={2} />
-              <span>Add Donor</span>
-            </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3.5 py-1.5 text-xs font-medium text-gray-700 dark:border-slate-700 dark:bg-[#0d1f30] dark:text-slate-200">
+            <span
+              className="h-2 w-2 rounded-full bg-emerald-500"
+              aria-hidden="true"
+            />
+            <span>{donors.length} Donors</span>
           </div>
-        )}
+
+          {canManage && (
+            <>
+              <button
+                type="button"
+                disabled={donors.length === 0}
+                onClick={() =>
+                  exportToCsv(
+                    "cpi-ict-monthly-donors",
+                    ["Name", "Amount (BDT)", "Month", "Note"],
+                    donors.map((d) => [
+                      d.name,
+                      d.amount,
+                      formatMonthLabel(d.month),
+                      d.note,
+                    ])
+                  )
+                }
+                className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-[#0d1f30] dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                <Download
+                  className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
+                  strokeWidth={2}
+                />
+                <span>Export CSV</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={openAddModal}
+                className="inline-flex w-fit items-center gap-1.5 rounded-full border border-transparent bg-[#010737] px-4 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#020c54] dark:border-slate-700/70"
+              >
+                <Plus className="h-3.5 w-3.5" strokeWidth={2.2} />
+                <span>Add Donor</span>
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       {error && !modalOpen && (

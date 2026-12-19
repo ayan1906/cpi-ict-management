@@ -31,6 +31,7 @@ import {
   selectCoursesSaving,
   selectCoursesStatus,
 } from "../store/slices/coursesSlice";
+import { selectTrainers } from "../store/slices/trainersSlice";
 
 const PAGE_STEP = 10;
 
@@ -51,6 +52,7 @@ const formatDate = (value) => {
 export default function Courses() {
   const dispatch = useDispatch();
   const items = useSelector(selectCourses);
+  const trainers = useSelector(selectTrainers);
   const status = useSelector(selectCoursesStatus);
   const saving = useSelector(selectCoursesSaving);
   const error = useSelector(selectCoursesError);
@@ -590,6 +592,7 @@ export default function Courses() {
                   </label>
                   <input
                     type="text"
+                    list="course-trainer-options"
                     value={form.trainer}
                     onChange={(e) =>
                       setForm((prev) => ({ ...prev, trainer: e.target.value }))
@@ -597,6 +600,17 @@ export default function Courses() {
                     placeholder="e.g. Tanvir Ahmed"
                     className={inputClass}
                   />
+                  <datalist id="course-trainer-options">
+                    {trainers
+                      .filter((t) => t.name)
+                      .map((t) => (
+                        <option key={t.id} value={t.name}>
+                          {[t.specialty, t.trainerType]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </option>
+                      ))}
+                  </datalist>
                 </div>
               </div>
 

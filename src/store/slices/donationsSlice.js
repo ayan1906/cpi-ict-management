@@ -1,5 +1,10 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import {
+  buildDonorNotification,
+  dispatchAndBroadcastNotification,
+  resolveActorNameFromState,
+} from "../../lib/clubNotifications";
+import {
   deleteTableRow,
   fetchTableRows,
   insertTableRow,
@@ -36,7 +41,7 @@ export const fetchDonors = createAsyncThunk(
 
 export const createDonorInDb = createAsyncThunk(
   "donations/createDonorInDb",
-  async (donor, { rejectWithValue }) => {
+  async (donor, { dispatch, getState, rejectWithValue }) => {
     try {
       const row = await insertTableRow(TABLE, {
         name: String(donor.name || "").trim(),
@@ -44,7 +49,15 @@ export const createDonorInDb = createAsyncThunk(
         month: donor.month || getCurrentMonthKey(),
         note: String(donor.note || "").trim(),
       });
-      return mapDonorRow(row);
+      const mapped = mapDonorRow(row);
+      if (mapped.amount > 0) {
+        const actorName = resolveActorNameFromState(getState());
+        dispatchAndBroadcastNotification(
+          dispatch,
+          buildDonorNotification(mapped, actorName)
+        );
+      }
+      return mapped;
     } catch (err) {
       return rejectWithValue(err.message);
     }

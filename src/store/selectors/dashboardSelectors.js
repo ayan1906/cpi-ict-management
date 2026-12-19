@@ -9,6 +9,8 @@ import { selectExpenses, selectIncomes } from "../slices/financeSlice";
 import { selectMeetings } from "../slices/meetingsSlice";
 import { selectMembers } from "../slices/membersSlice";
 import { selectTasks } from "../slices/tasksSlice";
+import { selectTrainers } from "../slices/trainersSlice";
+import { selectAssets } from "../slices/assetsSlice";
 
 const MONTH_NAMES = [
   "Jan",
@@ -205,6 +207,8 @@ export const selectDashboardMetrics = createSelector(
     selectCourses,
     selectCourseFees,
     selectAttendance,
+    selectTrainers,
+    selectAssets,
   ],
   (
     committee,
@@ -217,7 +221,9 @@ export const selectDashboardMetrics = createSelector(
     meetings,
     courses,
     courseFees,
-    attendance
+    attendance,
+    trainers,
+    assets
   ) => {
     const now = new Date();
     const startOfToday = new Date(
@@ -325,6 +331,8 @@ export const selectDashboardMetrics = createSelector(
       ...courses,
       ...courseFees,
       ...attendance,
+      ...trainers,
+      ...assets,
     ].filter((entry) => isSameLocalDay(entry.createdAt, now)).length;
 
     const overdueTasksCount = tasks.filter((task) => {
@@ -355,6 +363,14 @@ export const selectDashboardMetrics = createSelector(
         ? "No data yet!"
         : `${pendingTasks} Open • ${inProgressTasks} In Progress • ${completedTasks} Done`;
 
+    const activeTrainersCount = trainers.filter(
+      (t) => t.status === "Active"
+    ).length;
+    const totalAssetsUnits = assets.reduce(
+      (sum, a) => sum + (Number(a.quantity) || 0),
+      0
+    );
+
     return {
       committeeCount,
       registeredMembersCount,
@@ -377,6 +393,10 @@ export const selectDashboardMetrics = createSelector(
       tasksStatusText,
       overdueTasksCount,
       upcomingActivitiesCount,
+      trainersCount: trainers.length,
+      activeTrainersCount,
+      assetsCount: assets.length,
+      totalAssetsUnits,
     };
   }
 );

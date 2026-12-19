@@ -19,6 +19,7 @@ import { isSupabaseConfigured } from "../lib/supabaseClient";
 import { selectDashboardMetrics } from "../store/selectors/dashboardSelectors";
 import { fetchActivities } from "../store/slices/activitiesSlice";
 import { fetchAdminUsers } from "../store/slices/adminSlice";
+import { fetchAssets } from "../store/slices/assetsSlice";
 import { fetchAttendance } from "../store/slices/attendanceSlice";
 import {
   selectAuthUser,
@@ -43,6 +44,7 @@ import {
   selectSettingsSaving,
 } from "../store/slices/settingsSlice";
 import { fetchTasks } from "../store/slices/tasksSlice";
+import { fetchTrainers } from "../store/slices/trainersSlice";
 import { selectTheme, setTheme } from "../store/slices/uiSlice";
 
 const inputClass =
@@ -356,6 +358,8 @@ export default function Settings() {
         dispatch(fetchCourseFees()),
         dispatch(fetchAttendance()),
         dispatch(fetchFinance()),
+        dispatch(fetchTrainers()),
+        dispatch(fetchAssets()),
         dispatch(fetchSettings()),
       ];
       if (isAdminOrPresident) {
